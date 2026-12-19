@@ -252,7 +252,7 @@ _Session = None
 def engine():
     global _engine, _Session
     if _engine is None:
-        kw = {}
+        kw = {"pool_size": 10, "max_overflow": 20, "pool_timeout": 60, "pool_pre_ping": True}
         if DATABASE_URL.startswith("sqlite"):
             kw["connect_args"] = {"check_same_thread": False, "timeout": 30}
         _engine = create_engine(DATABASE_URL, future=True, **kw)

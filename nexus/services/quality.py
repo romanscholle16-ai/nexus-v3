@@ -13,7 +13,7 @@ def _max_age(tf: str, portfolio: str) -> dt.timedelta:
     return base + dt.timedelta(minutes=TF_MIN.get(tf, 1440))
 
 
-def check() -> dict:
+def check(record: bool = True) -> dict:
     st = get_settings(); now = utcnow(); items = []
     with session() as s:
         for pf in ("crypto", "index"):
@@ -49,5 +49,6 @@ def check() -> dict:
                     "status": "DOWN" if h.consecutive_failures >= 3 else ("DEGRADED" if h.consecutive_failures else "UP")}
                    for h in s.scalars(select(SourceHealth))]
     summary = {k: sum(1 for i in items if i["status"] == k) for k in ("OK", "STALE", "MISSING", "REJECTED", "WARN")}
-    audit("data_quality", "check", {"summary": summary, "sources_down": [x["host"] for x in sources if x["status"] == "DOWN"]})
+    if record:
+        audit("data_quality", "check", {"summary": summary, "sources_down": [x["host"] for x in sources if x["status"] == "DOWN"]})
     return {"summary": summary, "datasets": items, "sources": sources}

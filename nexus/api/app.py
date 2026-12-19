@@ -19,11 +19,24 @@ app = FastAPI(title="NEXUS V3", version="3.0.0")
 _cache: dict = {}
 
 
+import threading
+_locks: dict = {}
+_locks_guard = threading.Lock()
+
+
 def cached(key, ttl, fn):
+    """TTL cache with single-flight: concurrent misses for one key wait for a single computation
+    instead of each starting its own (prevents pile-ups of slow requests holding DB connections)."""
     hit = _cache.get(key)
     if hit and time.time() - hit[0] < ttl:
         return hit[1]
-    v = fn(); _cache[key] = (time.time(), v); return v
+    with _locks_guard:
+        lk = _locks.setdefault(key, threading.Lock())
+    with lk:
+        hit = _cache.get(key)
+        if hit and time.time() - hit[0] < ttl:
+            return hit[1]
+        v = fn(); _cache[key] = (time.time(), v); return v
 
 
 def _j(x):
@@ -449,7 +462,7 @@ def agents(limit: int = 60):
 @app.get("/api/data/health")
 def data_health():
     from ..services.quality import check
-    return json_safe(cached("dq", 60, check))
+    return json_safe(cached("dq", 60, lambda: check(record=False)))   # read-only: the worker records checks
 
 
 @app.get("/api/regimes")

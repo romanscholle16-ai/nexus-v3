@@ -104,6 +104,15 @@ def job_services():
                     out["data_summary"] = r["summary"]
             except Exception as e:
                 out[name] = f"error: {e!r}"; audit(name, "service_error", {"error": repr(e)})
+        try:
+            from ..services.health import snapshot
+            h = snapshot()
+            audit("health", "snapshot", {"processes": {k: v["alive"] for k, v in h["processes"].items()},
+                                         "scheduler_ok": h["scheduler"]["ok"], "queue": h["queue"],
+                                         "resources": h["resources"], "recent_errors": len(h["recent_errors"])})
+            out["health"] = "ok"
+        except Exception as e:
+            out["health"] = f"error: {e!r}"
         j["result"] = json.dumps(out)
 
 
@@ -184,6 +193,8 @@ def main():
             if (VAR / "worker.stop").exists():
                 STOP.set(); break
             HEARTBEAT_FILE.write_text(utcnow().isoformat())
+            from ..data.sources import flush_health
+            flush_health()
             st = get_settings()
             if not st["system"]["paused"]:
                 r = st["research"]

@@ -14,7 +14,7 @@ BTCC_URLS = ["https://www.btcc.com/en-CA/fees",                                 
 
 
 def probe(urls=BTCC_URLS, timeout=15) -> list[dict]:
-    from ..data.sources import UA, _health
+    from ..data.sources import UA, _health, flush_health
     out = []
     for u in urls:
         try:
@@ -25,6 +25,7 @@ def probe(urls=BTCC_URLS, timeout=15) -> list[dict]:
         except requests.RequestException as e:
             _health(u, False, err=repr(e))
             out.append({"url": u, "status": None, "reachable": False, "error": repr(e)[:200]})
+    flush_health()
     return out
 
 

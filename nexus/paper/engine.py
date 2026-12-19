@@ -101,6 +101,8 @@ def _close(s, p: PaperPosition, price: float, reason: str, maker: bool, quote: d
 
 def tick(log=print) -> dict:
     """One paper-trading cycle. Safe to call repeatedly; idempotent per bar via PaperSignal uniqueness."""
+    from ..data.sources import flush_health
+    flush_health()            # persist source health outside any open transaction
     st = get_settings()
     if st["system"]["paused"] or not st["paper"]["enabled"]:
         return {"skipped": "paused"}
@@ -235,6 +237,7 @@ def tick(log=print) -> dict:
                                      qty=0, order_type="market", intent="open", expected_price=expected, bid=q["bid"],
                                      ask=q["ask"], status="rejected", reason=reason))
                     action = "rejected"; events["rejections"] += 1
+                    audit("risk", "entry_rejected", {"strategy": stg.id, "instrument": stg.instrument, "side": want, "reason": reason})
                 else:
                     book = books.get(stg.instrument) or S.okx_book(stg.instrument); books[stg.instrument] = book
                     px, filled = walk_book(book["asks"] if want > 0 else book["bids"], sz.qty)
@@ -268,7 +271,7 @@ def tick(log=print) -> dict:
             acc.peak_equity = max(acc.peak_equity, eq)
             if (acc.peak_equity - eq) / acc.peak_equity >= st["risk"]["max_drawdown_suspend"] and not acc.suspended:
                 acc.suspended = True; acc.suspend_reason = f"drawdown >= {st['risk']['max_drawdown_suspend']:.0%}"
-                audit("paper", "portfolio_suspended", {"portfolio": acc.portfolio, "equity": eq})
+                audit("risk", "portfolio_suspended", {"portfolio": acc.portfolio, "equity": eq})
             s.add(EquitySnapshot(portfolio=acc.portfolio, equity=eq, cash=acc.cash, open_risk=open_risk, margin_used=margin))
     return events
 

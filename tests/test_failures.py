@@ -64,6 +64,7 @@ def test_internet_outage_recorded_and_raised(monkeypatch):
     for _ in range(2):
         with pytest.raises(requests.RequestException):
             sources._get("https://data.example-outage.test/x", retries=2)
+    sources.flush_health()
     with session() as s:
         h = s.get(SourceHealth, "data.example-outage.test")
     assert h.consecutive_failures >= 2 and "unreachable" in h.last_error
@@ -82,6 +83,7 @@ def test_rate_limit_then_recovery(monkeypatch):
         return R(429 if calls["n"] == 1 else 200)
     monkeypatch.setattr(sources.requests, "get", flaky)
     assert sources._get("https://ratelimited.test/x").status_code == 200
+    sources.flush_health()
     with session() as s:
         assert s.get(SourceHealth, "ratelimited.test").consecutive_failures == 0
 
@@ -166,3 +168,18 @@ def test_unverified_specs_block_final_qualification():
         assert s.get(Strategy, sid).status == "paper"                     # NOT qualified
         r = s.query(StageReport).filter_by(strategy_id=sid, stage=12).one()
         assert not r.passed and "not verified" in json.loads(r.details)["reason"]
+
+
+def test_source_health_inside_open_transaction_does_not_block():
+    """Regression: recording source health while the caller holds a write transaction must not
+    wait on the caller's own SQLite lock."""
+    import time
+    from nexus.data import sources
+    t0 = time.time()
+    with session() as s:
+        s.add(SourceHealth(host="outer-txn.test", ok_count=0, fail_count=0, consecutive_failures=0)); s.flush()
+        sources._health("https://inner.test/x", True, 5.0)
+    assert time.time() - t0 < 2
+    assert sources.flush_health() >= 1
+    with session() as s:
+        assert s.get(SourceHealth, "inner.test").ok_count == 1

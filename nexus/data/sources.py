@@ -24,22 +24,49 @@ OKX_INST = {"BTCUSDT": "BTC-USDT-SWAP", "ETHUSDT": "ETH-USDT-SWAP", "SOLUSDT": "
 OKX_BAR = {"1m": "1m", "3m": "3m", "5m": "5m", "15m": "15m", "30m": "30m", "1h": "1H", "4h": "4H", "12h": "12Hutc", "1d": "1Dutc"}
 
 
+_HEALTH_BUF: dict = {}
+_HEALTH_LOCK = __import__("threading").Lock()
+
+
 def _health(url: str, ok: bool, latency_ms: float | None = None, err: str = ""):
-    """Record per-host source health. Never raises (health tracking must not break ingestion)."""
+    """Buffer per-host source health in memory. Never touches the database here: callers may be inside
+    an open write transaction, and a nested write would wait on its own lock. flush_health() persists."""
+    from urllib.parse import urlparse
+    import datetime as _dt
+    host = urlparse(url).netloc
+    now = _dt.datetime.now(_dt.timezone.utc).replace(tzinfo=None)
+    with _HEALTH_LOCK:
+        h = _HEALTH_BUF.setdefault(host, {"ok": 0, "fail": 0, "reset": False, "tail_fail": 0, "last_ok": None,
+                                          "last_failure": None, "err": "", "lat": None})
+        if ok:
+            h["ok"] += 1; h["reset"] = True; h["tail_fail"] = 0; h["last_ok"] = now; h["lat"] = latency_ms
+        else:
+            h["fail"] += 1; h["tail_fail"] += 1; h["last_failure"] = now; h["err"] = err[:500]
+
+
+def flush_health() -> int:
+    """Persist buffered source health (call outside any open session). Never raises."""
+    with _HEALTH_LOCK:
+        buf = dict(_HEALTH_BUF); _HEALTH_BUF.clear()
+    if not buf:
+        return 0
     try:
-        from urllib.parse import urlparse
-        from ..core.db import session, SourceHealth, utcnow
-        host = urlparse(url).netloc
+        from ..core.db import session, SourceHealth
         with session() as s:
-            h = s.get(SourceHealth, host) or SourceHealth(host=host, ok_count=0, fail_count=0, consecutive_failures=0)
-            if ok:
-                h.ok_count = (h.ok_count or 0) + 1; h.consecutive_failures = 0; h.last_ok = utcnow(); h.last_latency_ms = latency_ms
-            else:
-                h.fail_count = (h.fail_count or 0) + 1; h.consecutive_failures = (h.consecutive_failures or 0) + 1
-                h.last_failure = utcnow(); h.last_error = err[:500]
-            s.merge(h)
+            for host, b in buf.items():
+                h = s.get(SourceHealth, host)
+                if h is None:
+                    h = SourceHealth(host=host, ok_count=0, fail_count=0, consecutive_failures=0, last_error="")
+                    s.add(h)
+                h.ok_count = (h.ok_count or 0) + b["ok"]; h.fail_count = (h.fail_count or 0) + b["fail"]
+                h.consecutive_failures = b["tail_fail"] if b["reset"] else (h.consecutive_failures or 0) + b["tail_fail"]
+                if b["last_ok"]:
+                    h.last_ok = b["last_ok"]; h.last_latency_ms = b["lat"]
+                if b["last_failure"]:
+                    h.last_failure = b["last_failure"]; h.last_error = b["err"]
+        return len(buf)
     except Exception:
-        pass
+        return 0
 
 
 def _get(url: str, params=None, timeout=30, retries=3) -> requests.Response | None:
