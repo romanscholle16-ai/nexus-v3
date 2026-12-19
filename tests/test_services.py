@@ -76,3 +76,15 @@ def test_spec_monitor_never_marks_verified():
     from nexus.services.specmon import check
     r = check(do_probe=False)
     assert set(r["blocked"]) == {x["symbol"] for x in r["instruments"]}   # nothing verified without a source
+
+
+def test_coordinator_diversifies_families(monkeypatch):
+    from nexus.services import coordinator
+    rows = [{"family": f, "instrument": i, "timeframe": tf, "score": sc, "portfolio": "crypto"}
+            for f, sc in (("donchian_breakout", 0.9), ("ema_trend", 0.5), ("zscore_reversion", 0.4))
+            for i in ("BTCUSDT", "ETHUSDT", "SOLUSDT") for tf in ("1h", "4h")]
+    monkeypatch.setattr(coordinator, "plan", lambda limit=12: sorted(rows, key=lambda r: -r["score"]))
+    monkeypatch.setattr(coordinator.queue, "enqueue", lambda *a, **k: 1)
+    out = coordinator.coordinate(6)
+    fams = [r["family"] for r in out["plan"]]
+    assert len(fams) == 6 and max(fams.count(f) for f in set(fams)) <= 2

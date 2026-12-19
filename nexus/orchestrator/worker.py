@@ -41,7 +41,7 @@ def _handlers():
     from ..validation.pipeline import advance
     from ..discovery.explorer import evolve
     return {
-        "experiment": lambda family, instrument, tf: run_experiment(family, instrument, tf),
+        "experiment": lambda family, instrument, tf: run_experiment(family, instrument, tf, log=L),
         "validate": lambda strategy_id: {"result": str(advance(strategy_id, log=L))},
         "evolve": lambda generations=2, pop=6: {"children": evolve(generations=generations, pop=pop, log=L)},
     }

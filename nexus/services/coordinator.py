@@ -77,9 +77,21 @@ def coordinate(n_experiments: int | None = None) -> dict:
     """Enqueue the top-ranked experiments plus validation of every pending candidate."""
     st = get_settings()
     n = n_experiments or st["research"]["experiments_per_cycle"]
-    top = plan(limit=n * 3)
+    top = plan(limit=10_000)
     rng = random.Random()
-    chosen = top[:n] if len(top) <= n else rng.sample(top[: n * 2], n)   # mild randomisation within the top
+    # diversify: at most ceil(n/3) experiments per family and 2 per (family, instrument) per cycle,
+    # drawn with mild randomisation from the ranked list
+    cap_f, cap_fi = max(1, -(-n // 3)), 2
+    per_f: dict = {}; per_fi: dict = {}; chosen = []
+    pool = top[: max(n * 6, 30)]
+    rng.shuffle(pool); pool.sort(key=lambda r: -r["score"] * rng.uniform(0.85, 1.15))
+    for r in pool:
+        f, fi = r["family"], (r["family"], r["instrument"])
+        if per_f.get(f, 0) >= cap_f or per_fi.get(fi, 0) >= cap_fi:
+            continue
+        chosen.append(r); per_f[f] = per_f.get(f, 0) + 1; per_fi[fi] = per_fi.get(fi, 0) + 1
+        if len(chosen) >= n:
+            break
     queued = []
     for r in chosen:
         tid = queue.enqueue("discovery", "experiment", {"family": r["family"], "instrument": r["instrument"], "tf": r["timeframe"]},
@@ -95,7 +107,7 @@ def coordinate(n_experiments: int | None = None) -> dict:
     return {"experiments_queued": len(queued), "validations_queued": len(cands), "plan": chosen}
 
 
-def run_experiment(family: str, instrument: str, tf: str, tries: int = 20) -> dict:
+def run_experiment(family: str, instrument: str, tf: str, tries: int = 20, log=print) -> dict:
     """Task handler: one NEW (untested) parameter set for this combination on train data."""
     from ..discovery.explorer import evaluate, _tested
     from ..validation.context import fingerprint
@@ -109,6 +121,6 @@ def run_experiment(family: str, instrument: str, tf: str, tries: int = 20) -> di
             pp["session_tz"] = "America/New_York"
         if _tested(fingerprint(family, instrument, tf, pp)):
             continue
-        sid = evaluate(family, instrument, tf, params, f"{family}:{pf}")
+        sid = evaluate(family, instrument, tf, params, f"{family}:{pf}", log=log)
         return {"tested": True, "candidate": sid}
     return {"tested": False, "reason": "no untested parameter set found in grid sample"}
