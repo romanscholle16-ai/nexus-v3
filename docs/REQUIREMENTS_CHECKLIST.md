@@ -120,7 +120,7 @@ A row is class 1 only if an automated test exercises the behaviour, or the behav
 | Backup integrity (sha256 manifest, integrity_check); RESTORE verifies first | 1 | `test_backup_has_verified_manifest`, `test_corrupt_backup_refused_and_live_db_untouched` (4 corruption kinds) |
 | Log rotation | 2 | `RotatingFileHandler` for the worker log; size rotation of `*.out.log` and supervisor.log before spawn. There is no test. |
 | Failure tests: internet outage, BTCC unavailable, invalid data, DB interruption, worker crash, scheduler crash, restart, duplicate jobs, interrupted experiments, corrupt backup, insufficient balance, missing specs | 1 | `test_failures` (12 tests, 15 cases), `test_lifecycle`, `test_data_validation` |
-| Long-running stability (soak) test | see the final report | `scripts/soak_test.py`; a 60-minute run against the live instance (result recorded in DEVLOG) |
+| Long-running stability (soak) test | 1 | `scripts/soak_test.py`, 60 minutes against the live instance: 120 samples, 0 failures, 0 process restarts, API ≤ 220 ms. Worker RSS fluctuated between 330 and 401 MB with the research cycles, with no monotonic growth. A multi-day run on the target PC is still recommended. |
 | Secrets audit of the Git history | 1 | No keys, tokens or private keys in any commit. No .env or DB files are tracked. `.gitignore` is hardened. The only personal data is the owner's own commit author metadata. |
 
 ## Dashboard (16 sections)

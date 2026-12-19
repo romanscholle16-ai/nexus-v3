@@ -1,0 +1,12 @@
+{
+ "exported_at": "2026-12-19T07:54:15.279588+00:00",
+ "counts": {
+  "hypotheses": 20,
+  "split_plans": 30,
+  "datasets": 2070,
+  "experiments": 76,
+  "strategies": 13,
+  "stage_reports": 33,
+  "graveyard": 76
+ }
+}

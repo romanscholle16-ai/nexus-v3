@@ -155,3 +155,8 @@ Research tables created before the fixes (3 strategies) were archived to `var/ba
 * The build ran in a cloud container.
 * The user's PC (DESKTOP-AF75TLQ) appears in the Remote Control list, but none of its folders is offered to cloud sessions. Likely causes: the Windows Claude app needs an update, or cloud sessions are not allowed to run commands on that PC.
 * The install must be run on the PC: `git clone` the repository, then `INSTALL_NEXUS.bat`. The alternative is a Claude Code session started locally on that PC.
+
+### Soak and final state
+* 60-minute soak against the live instance: 120 samples, 0 failures, 0 process restarts, API max 220 ms, supervisor and API memory flat. Worker RSS oscillated between 330 and 401 MB as research cycles ran, with no upward trend.
+* Final research archive: `research_archive/cloud_session_2026-12-19_final/` has 76 experiments, 76 graveyard entries, 13 strategies and 33 stage reports. The original 70-experiment archive is kept. `nexus.cli init` imports both idempotently; a fresh install was verified to have 76 experiments.
+* Research outcome so far: no strategy has passed stage 4. The last candidate failed stage 3 (PBO 0.69). Nothing is paper trading yet. This is the honest result of the strict gates.
