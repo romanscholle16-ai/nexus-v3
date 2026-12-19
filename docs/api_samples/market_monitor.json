@@ -1,0 +1,75 @@
+{
+ "quotes": [
+  {
+   "instrument": "BTCUSDT",
+   "bid": 46916.7,
+   "ask": 46916.8,
+   "last": 46916.7,
+   "spread_bps": 0.021314349354083727,
+   "funding_rate": 4.72736340681e-05,
+   "volatility": 0.006646476202965007,
+   "regime": "trend_lowvol",
+   "source": "okx (proxy for BTCC)",
+   "ts": "2026-12-19T05:08:21.829688",
+   "age_seconds": 172.266323
+  },
+  {
+   "instrument": "ETHUSDT",
+   "bid": 1557.83,
+   "ask": 1557.84,
+   "last": 1557.84,
+   "spread_bps": 0.06419165059194912,
+   "funding_rate": 9.40377710708e-05,
+   "volatility": 0.00922510938357724,
+   "regime": "trend_highvol",
+   "source": "okx (proxy for BTCC)",
+   "ts": "2026-12-19T05:08:28.242919",
+   "age_seconds": 165.85311
+  },
+  {
+   "instrument": "SOLUSDT",
+   "bid": 59.69,
+   "ask": 59.7,
+   "last": 59.69,
+   "spread_bps": 1.6751821760625036,
+   "funding_rate": 0.0001,
+   "volatility": 0.008265194595831186,
+   "regime": "trend_highvol",
+   "source": "okx (proxy for BTCC)",
+   "ts": "2026-12-19T05:08:34.461060",
+   "age_seconds": 159.634974
+  },
+  {
+   "instrument": "US500",
+   "bid": null,
+   "ask": null,
+   "last": 7301.33,
+   "spread_bps": null,
+   "funding_rate": null,
+   "volatility": null,
+   "regime": "",
+   "source": "yahoo cash index (no bid/ask)",
+   "ts": "2026-12-19T05:08:35.318382",
+   "age_seconds": 158.777656
+  },
+  {
+   "instrument": "NAS100",
+   "bid": null,
+   "ask": null,
+   "last": 27826.762,
+   "spread_bps": null,
+   "funding_rate": null,
+   "volatility": null,
+   "regime": "",
+   "source": "yahoo cash index (no bid/ask)",
+   "ts": "2026-12-19T05:08:35.581094",
+   "age_seconds": 158.514947
+  }
+ ],
+ "active_signals": [],
+ "index_session": {
+  "new_york_time": "Sat 00:11",
+  "cash_session_open": false,
+  "note": "US cash session 09:30-16:00 ET (exchange holidays not modelled in this indicator)"
+ }
+}

@@ -1,0 +1,262 @@
+{
+ "stage_names": {
+  "1": "initial_screen",
+  "2": "sample_size",
+  "3": "parameter_stability",
+  "4": "walk_forward",
+  "5": "holdout_oos",
+  "6": "cost_stress",
+  "7": "regime",
+  "8": "monte_carlo",
+  "9": "reproduction",
+  "10": "realtime_compat",
+  "11": "paper_trading",
+  "12": "final_qualification"
+ },
+ "active_by_stage": {},
+ "experiment_status": {
+  "passed_stage1": 3
+ },
+ "by_style": [
+  [
+   "swing",
+   "passed_stage1",
+   3
+  ]
+ ],
+ "hypotheses": [
+  {
+   "id": "ema_trend:crypto",
+   "family": "ema_trend",
+   "statement": "[crypto] Persistent trends: when fast EMA > slow EMA, forward returns are positive net of costs.",
+   "n_experiments": 1,
+   "n_passed_stage1": 1
+  },
+  {
+   "id": "donchian_breakout:crypto",
+   "family": "donchian_breakout",
+   "statement": "[crypto] Breakouts beyond the prior N-bar range continue (time-series momentum).",
+   "n_experiments": 1,
+   "n_passed_stage1": 1
+  },
+  {
+   "id": "ts_momentum:crypto",
+   "family": "ts_momentum",
+   "statement": "[crypto] Significant trailing returns (vol-scaled) predict same-sign forward returns.",
+   "n_experiments": 1,
+   "n_passed_stage1": 1
+  },
+  {
+   "id": "ema_trend:index",
+   "family": "ema_trend",
+   "statement": "[index] Persistent trends: when fast EMA > slow EMA, forward returns are positive net of costs.",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  },
+  {
+   "id": "donchian_breakout:index",
+   "family": "donchian_breakout",
+   "statement": "[index] Breakouts beyond the prior N-bar range continue (time-series momentum).",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  },
+  {
+   "id": "bollinger_reversion:crypto",
+   "family": "bollinger_reversion",
+   "statement": "[crypto] In low-ADX (ranging) regimes, closes outside the bands revert to the mean.",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  },
+  {
+   "id": "bollinger_reversion:index",
+   "family": "bollinger_reversion",
+   "statement": "[index] In low-ADX (ranging) regimes, closes outside the bands revert to the mean.",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  },
+  {
+   "id": "rsi_pullback:crypto",
+   "family": "rsi_pullback",
+   "statement": "[crypto] Short-term oversold pullbacks within a long-term trend resume the trend.",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  },
+  {
+   "id": "rsi_pullback:index",
+   "family": "rsi_pullback",
+   "statement": "[index] Short-term oversold pullbacks within a long-term trend resume the trend.",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  },
+  {
+   "id": "squeeze_breakout:crypto",
+   "family": "squeeze_breakout",
+   "statement": "[crypto] Volatility contraction precedes expansion; band breakouts after squeezes follow through.",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  },
+  {
+   "id": "squeeze_breakout:index",
+   "family": "squeeze_breakout",
+   "statement": "[index] Volatility contraction precedes expansion; band breakouts after squeezes follow through.",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  },
+  {
+   "id": "ts_momentum:index",
+   "family": "ts_momentum",
+   "statement": "[index] Significant trailing returns (vol-scaled) predict same-sign forward returns.",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  },
+  {
+   "id": "opening_range:crypto",
+   "family": "opening_range",
+   "statement": "[crypto] Breakouts of the session opening range continue intraday.",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  },
+  {
+   "id": "opening_range:index",
+   "family": "opening_range",
+   "statement": "[index] Breakouts of the session opening range continue intraday.",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  },
+  {
+   "id": "zscore_reversion:crypto",
+   "family": "zscore_reversion",
+   "statement": "[crypto] Statistical mean reversion: large z-score deviations from a rolling mean revert.",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  },
+  {
+   "id": "zscore_reversion:index",
+   "family": "zscore_reversion",
+   "statement": "[index] Statistical mean reversion: large z-score deviations from a rolling mean revert.",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  },
+  {
+   "id": "mtf_pullback:crypto",
+   "family": "mtf_pullback",
+   "statement": "[crypto] Multi-timeframe confluence: pullbacks to the fast EMA inside a higher-timeframe trend resume it.",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  },
+  {
+   "id": "mtf_pullback:index",
+   "family": "mtf_pullback",
+   "statement": "[index] Multi-timeframe confluence: pullbacks to the fast EMA inside a higher-timeframe trend resume it.",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  },
+  {
+   "id": "volume_breakout:crypto",
+   "family": "volume_breakout",
+   "statement": "[crypto] Range breakouts confirmed by abnormal volume carry information and continue.",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  },
+  {
+   "id": "volume_breakout:index",
+   "family": "volume_breakout",
+   "statement": "[index] Range breakouts confirmed by abnormal volume carry information and continue.",
+   "n_experiments": 0,
+   "n_passed_stage1": 0
+  }
+ ],
+ "recent_strategies": [
+  {
+   "id": 3,
+   "name": "ts_momentum-BTCUSDT-4h-3",
+   "family": "ts_momentum",
+   "instrument": "BTCUSDT",
+   "portfolio": "crypto",
+   "timeframe": "4h",
+   "style": "swing",
+   "params": {
+    "atr_stop": 4.0,
+    "direction": "both",
+    "lookback": 48,
+    "z": 0.5
+   },
+   "stage": 2,
+   "status": "rejected",
+   "compat_score": 0.0,
+   "summary": {
+    "train": {
+     "net_profit": 21.664796285507066,
+     "profit_factor": 1.7862891425716396,
+     "n_trades": 51,
+     "sharpe": 0.790857316274394,
+     "max_drawdown": 0.03260963253160043
+    }
+   },
+   "parent_id": null,
+   "created_at": "2026-12-19T05:06:21.996560",
+   "updated_at": "2026-12-19T05:06:30.454703"
+  },
+  {
+   "id": 2,
+   "name": "donchian_breakout-BTCUSDT-4h-2",
+   "family": "donchian_breakout",
+   "instrument": "BTCUSDT",
+   "portfolio": "crypto",
+   "timeframe": "4h",
+   "style": "swing",
+   "params": {
+    "atr_stop": 3.0,
+    "direction": "long",
+    "entry_n": 40,
+    "exit_n": 20
+   },
+   "stage": 1,
+   "status": "rejected",
+   "compat_score": 0.0,
+   "summary": {
+    "train": {
+     "net_profit": 43.24337326361206,
+     "profit_factor": 3.853172542679507,
+     "n_trades": 23,
+     "sharpe": 1.209284962869619,
+     "max_drawdown": 0.05095337545450018
+    }
+   },
+   "parent_id": null,
+   "created_at": "2026-12-19T05:06:21.065902",
+   "updated_at": "2026-12-19T05:06:21.668340"
+  },
+  {
+   "id": 1,
+   "name": "ema_trend-BTCUSDT-4h-1",
+   "family": "ema_trend",
+   "instrument": "BTCUSDT",
+   "portfolio": "crypto",
+   "timeframe": "4h",
+   "style": "swing",
+   "params": {
+    "atr_stop": 3.0,
+    "direction": "both",
+    "fast": 20,
+    "slow": 100
+   },
+   "stage": 3,
+   "status": "rejected",
+   "compat_score": 0.0,
+   "summary": {
+    "train": {
+     "net_profit": 21.26642581248882,
+     "profit_factor": 1.978353029509597,
+     "n_trades": 31,
+     "sharpe": 0.5827988982911894,
+     "max_drawdown": 0.05409434933325252
+    }
+   },
+   "parent_id": null,
+   "created_at": "2026-12-19T05:06:04.957762",
+   "updated_at": "2026-12-19T05:06:20.713046"
+  }
+ ],
+ "running_jobs": []
+}

@@ -1,0 +1,51 @@
+{
+ "starting_balance": 500.0,
+ "currency": "USD",
+ "performance": {
+  "current_equity": 500.0,
+  "total_growth": 0.0,
+  "monthly_returns": {
+   "2026-12": 0.0
+  },
+  "current_month_return": 0.0,
+  "avg_monthly_return": 0.0,
+  "max_drawdown": 0.0,
+  "current_drawdown": 0.0,
+  "since": "2026-12-19T05:05:00"
+ },
+ "objectives": {
+  "monthly_primary": 0.15,
+  "monthly_stretch": 0.5,
+  "min_trades_per_week": 1.0
+ },
+ "equity_curve": [
+  [
+   "2026-12-19T05:05:00",
+   500.0
+  ]
+ ],
+ "strategies": {
+  "qualified": 0,
+  "paper": 0,
+  "candidates": 0,
+  "rejected": 3,
+  "suspended": 0
+ },
+ "experiments": 3,
+ "weekly_trade_frequency": 0.0,
+ "paper": {
+  "closed_trades": 0,
+  "win_rate": null,
+  "net_pnl": 0
+ },
+ "health": {
+  "worker_running": false,
+  "supervisor_running": false,
+  "worker_heartbeat_age_s": null,
+  "market_feed_age_s": 158.940911,
+  "status": "degraded"
+ },
+ "live_trading_enabled": false,
+ "paused": false,
+ "disclaimer": "Simulated research results only. Objectives are targets, not expectations; fills are simulated."
+}

@@ -1,0 +1,69 @@
+{
+ "portfolio": "crypto",
+ "instruments": [
+  {
+   "instrument": "SOLUSDT",
+   "quote": {
+    "bid": 59.69,
+    "ask": 59.7,
+    "last": 59.69,
+    "funding_rate": 0.0001,
+    "regime": "trend_highvol",
+    "volatility": 0.008265194595831186,
+    "ts": "2026-12-19T05:08:34.461060",
+    "source": "okx (proxy for BTCC)"
+   },
+   "strategies": [],
+   "rejected_count": 0,
+   "experiments_by_timeframe": {},
+   "open_positions": [],
+   "paper_closed_trades": 0,
+   "paper_net_pnl": 0,
+   "recent_signals": [],
+   "spec": {
+    "version": 1,
+    "financing": null,
+    "funding": {
+     "interval_hours": 8,
+     "settlement_utc": [
+      "00:00",
+      "08:00",
+      "16:00"
+     ],
+     "history_source": "binance_vision_um fundingRate (proxy)",
+     "fallback_rate_per_8h": 0.0001
+    },
+    "verification": {
+     "fields": {
+      "product_type": "UNVERIFIED",
+      "contract_size": "CONSERVATIVE_ESTIMATE",
+      "tick_size": "CONSERVATIVE_ESTIMATE",
+      "min_qty": "CONSERVATIVE_ESTIMATE",
+      "qty_step": "CONSERVATIVE_ESTIMATE",
+      "maker_fee": "CONSERVATIVE_ESTIMATE",
+      "taker_fee": "CONSERVATIVE_ESTIMATE",
+      "max_leverage": "UNVERIFIED",
+      "maintenance_margin_rate": "CONSERVATIVE_ESTIMATE",
+      "funding": "UNVERIFIED",
+      "overnight_financing": "NOT_APPLICABLE",
+      "trading_hours": "UNVERIFIED"
+     },
+     "unverified": [
+      "product_type",
+      "contract_size",
+      "tick_size",
+      "min_qty",
+      "qty_step",
+      "maker_fee",
+      "taker_fee",
+      "max_leverage",
+      "maintenance_margin_rate",
+      "funding",
+      "trading_hours"
+     ],
+     "fully_verified": false
+    }
+   }
+  }
+ ]
+}

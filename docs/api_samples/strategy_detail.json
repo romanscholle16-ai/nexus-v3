@@ -1,0 +1,364 @@
+{
+ "strategy": {
+  "id": 1,
+  "name": "ema_trend-BTCUSDT-4h-1",
+  "family": "ema_trend",
+  "instrument": "BTCUSDT",
+  "portfolio": "crypto",
+  "timeframe": "4h",
+  "style": "swing",
+  "params": {
+   "atr_stop": 3.0,
+   "direction": "both",
+   "fast": 20,
+   "slow": 100
+  },
+  "stage": 3,
+  "status": "rejected",
+  "compat_score": 0.0,
+  "summary": {
+   "train": {
+    "net_profit": 21.26642581248882,
+    "profit_factor": 1.978353029509597,
+    "n_trades": 31,
+    "sharpe": 0.5827988982911894,
+    "max_drawdown": 0.05409434933325252
+   }
+  },
+  "parent_id": null,
+  "created_at": "2026-12-19T05:06:04.957762",
+  "updated_at": "2026-12-19T05:06:20.713046"
+ },
+ "stage_reports": [
+  {
+   "stage": 1,
+   "name": "initial_screen",
+   "passed": true,
+   "details": {
+    "train_metrics": {
+     "start_equity": 300.0,
+     "end_equity": 321.2664258124888,
+     "net_profit": 21.26642581248882,
+     "total_return": 0.07088808604162944,
+     "sharpe": 0.5827988982911894,
+     "sortino": 0.40085759874432,
+     "months": 44,
+     "avg_monthly_arith": 0.0016536316112771463,
+     "avg_monthly_geo": 0.001557764128241823,
+     "median_monthly": 0.0,
+     "pct_profitable_months": 0.18181818181818182,
+     "max_drawdown": 0.05409434933325252,
+     "avg_drawdown": 0.009177742070997625,
+     "max_recovery_days": 308.0,
+     "n_trades": 31,
+     "trades_per_week": 0.16383540958852397,
+     "gross_profit_total": 24.20689367696523,
+     "costs_total": 2.940467864475954,
+     "fees_total": 1.1743699733529533,
+     "funding_total": 1.766097891123,
+     "financing_total": 0.0,
+     "win_rate": 0.2903225806451613,
+     "profit_factor": 1.978353029509597,
+     "expectancy": 0.6860137358867507,
+     "expectancy_r": 0.6264437722242557,
+     "avg_winner": 4.778154563385439,
+     "avg_loser": -0.9880438753627128,
+     "avg_bars_held": 84.48387096774194,
+     "capital_utilization": 0.0036060302982787993,
+     "sr_daily": 0.030505088542482933,
+     "rejected_orders": {
+      "min_qty": 60,
+      "margin": 0,
+      "invalid_stop": 0
+     }
+    },
+    "reason": ""
+   },
+   "created_at": "2026-12-19T05:06:04.959905"
+  },
+  {
+   "stage": 2,
+   "name": "sample_size",
+   "passed": true,
+   "details": {
+    "n_trades_trainvalid": 31,
+    "required": 30,
+    "reason": ""
+   },
+   "created_at": "2026-12-19T05:06:05.576342"
+  },
+  {
+   "stage": 3,
+   "name": "parameter_stability",
+   "passed": true,
+   "details": {
+    "neighbors": [
+     {
+      "params": {
+       "atr_stop": 3.0,
+       "direction": "both",
+       "fast": 10,
+       "slow": 100
+      },
+      "net_profit": 33.850291202571555,
+      "sr_daily": 0.04074284770754826,
+      "pf": 2.197218329911549
+     },
+     {
+      "params": {
+       "atr_stop": 3.0,
+       "direction": "both",
+       "fast": 30,
+       "slow": 100
+      },
+      "net_profit": 17.966790097959347,
+      "sr_daily": 0.025461860298675896,
+      "pf": 1.808952295729631
+     },
+     {
+      "params": {
+       "atr_stop": 3.0,
+       "direction": "both",
+       "fast": 20,
+       "slow": 50
+      },
+      "net_profit": 50.83324885550968,
+      "sr_daily": 0.05775966954395234,
+      "pf": 2.6354949174469726
+     },
+     {
+      "params": {
+       "atr_stop": 3.0,
+       "direction": "both",
+       "fast": 20,
+       "slow": 150
+      },
+      "net_profit": 19.28725397158638,
+      "sr_daily": 0.02729227235953061,
+      "pf": 1.9186937247340348
+     },
+     {
+      "params": {
+       "atr_stop": 2.0,
+       "direction": "both",
+       "fast": 20,
+       "slow": 100
+      },
+      "net_profit": 66.19258607409472,
+      "sr_daily": 0.05214668580541211,
+      "pf": 2.6667565112322005
+     },
+     {
+      "params": {
+       "atr_stop": 4.0,
+       "direction": "both",
+       "fast": 20,
+       "slow": 100
+      },
+      "net_profit": 12.785831879935529,
+      "sr_daily": 0.025292246206435682,
+      "pf": 2.0198947910371845
+     }
+    ],
+    "frac_profitable": 1.0,
+    "median_neighbor_sr": 0.03401756003353944,
+    "base_sr": 0.030505088542482933,
+    "pbo": {
+     "pbo": 0.35714285714285715,
+     "n_splits": 70,
+     "median_logit": 0.9162907318741551
+    },
+    "n_configs": 13,
+    "reason": ""
+   },
+   "created_at": "2026-12-19T05:06:15.642514"
+  },
+  {
+   "stage": 4,
+   "name": "walk_forward",
+   "passed": false,
+   "details": {
+    "folds": [
+     {
+      "fold": 2,
+      "is": [
+       "2020-12-01 00:00:00",
+       "2022-07-12 20:00:00"
+      ],
+      "oos": [
+       "2022-07-21 16:00:00",
+       "2023-05-03 08:00:00"
+      ],
+      "params": {
+       "atr_stop": 3.0,
+       "direction": "both",
+       "fast": 20,
+       "slow": 50
+      },
+      "net_profit": 13.045838386095852,
+      "n_trades": 24,
+      "pf": 2.0034449693211194,
+      "ret": 0.04348612795365292
+     },
+     {
+      "fold": 3,
+      "is": [
+       "2020-12-01 00:00:00",
+       "2023-05-03 08:00:00"
+      ],
+      "oos": [
+       "2023-05-12 04:00:00",
+       "2024-02-21 16:00:00"
+      ],
+      "params": {
+       "atr_stop": 2.0,
+       "direction": "both",
+       "fast": 20,
+       "slow": 100
+      },
+      "net_profit": 29.45326665565625,
+      "n_trades": 15,
+      "pf": 3.7428707096017253,
+      "ret": 0.09817755551885421
+     },
+     {
+      "fold": 4,
+      "is": [
+       "2021-09-21 12:00:00",
+       "2024-02-21 16:00:00"
+      ],
+      "oos": [
+       "2024-03-01 12:00:00",
+       "2024-12-12 00:00:00"
+      ],
+      "params": {
+       "atr_stop": 2.0,
+       "direction": "both",
+       "fast": 20,
+       "slow": 100
+      },
+      "net_profit": 0.0,
+      "n_trades": 0,
+      "pf": 0.0,
+      "ret": 0.0
+     },
+     {
+      "fold": 5,
+      "is": [
+       "2022-07-13 00:00:00",
+       "2024-12-12 00:00:00"
+      ],
+      "oos": [
+       "2024-12-20 20:00:00",
+       "2025-10-02 08:00:00"
+      ],
+      "params": {
+       "atr_stop": 2.0,
+       "direction": "both",
+       "fast": 20,
+       "slow": 100
+      },
+      "net_profit": 0.0,
+      "n_trades": 0,
+      "pf": 0.0,
+      "ret": 0.0
+     }
+    ],
+    "positive_frac": 0.5,
+    "aggregate_oos_profit": 42.4991050417521,
+    "embargo_bars": 52,
+    "dsr": {
+     "dsr": 0.8732104809536892,
+     "sr": 0.02641261505165705,
+     "sr0": 0.0,
+     "T": 1766,
+     "n_trials": 1,
+     "skew": 2.422791941266934,
+     "kurtosis": 50.46671578075448
+    },
+    "reason": "WF positive folds 50% (need 60%), aggregate OOS 42.50, DSR 0.873 (need 0.95) with 1 trials"
+   },
+   "created_at": "2026-12-19T05:06:20.712558"
+  }
+ ],
+ "experiment": {
+  "id": 1,
+  "hypothesis_id": "ema_trend:crypto",
+  "family": "ema_trend",
+  "instrument": "BTCUSDT",
+  "timeframe": "4h",
+  "style": "swing",
+  "params": {
+   "atr_stop": 3.0,
+   "direction": "both",
+   "fast": 20,
+   "slow": 100
+  },
+  "dataset_id": 167,
+  "train": [
+   "2020-12-01T00:00:00",
+   "2024-07-17T16:00:00"
+  ],
+  "valid_end": "2025-10-02T08:00:00",
+  "holdout_end": "2026-12-17T20:00:00",
+  "execution_assumptions": {
+   "fill": "next_bar_open_market",
+   "spread_bps": 1.0,
+   "slippage_bps": 1.0,
+   "taker_fee": 0.0006,
+   "maker_fee": 0.0003,
+   "cost_mult": 1.0,
+   "leverage_cap": 10.0,
+   "risk_per_trade": 0.005,
+   "capital": 300.0,
+   "funding": "historical",
+   "financing": false,
+   "spec_version": 1
+  },
+  "origin": "explore",
+  "metrics": {
+   "start_equity": 300.0,
+   "end_equity": 321.2664258124888,
+   "net_profit": 21.26642581248882,
+   "total_return": 0.07088808604162944,
+   "sharpe": 0.5827988982911894,
+   "sortino": 0.40085759874432,
+   "months": 44,
+   "avg_monthly_arith": 0.0016536316112771463,
+   "avg_monthly_geo": 0.001557764128241823,
+   "median_monthly": 0.0,
+   "pct_profitable_months": 0.18181818181818182,
+   "max_drawdown": 0.05409434933325252,
+   "avg_drawdown": 0.009177742070997625,
+   "max_recovery_days": 308.0,
+   "n_trades": 31,
+   "trades_per_week": 0.16383540958852397,
+   "gross_profit_total": 24.20689367696523,
+   "costs_total": 2.940467864475954,
+   "fees_total": 1.1743699733529533,
+   "funding_total": 1.766097891123,
+   "financing_total": 0.0,
+   "win_rate": 0.2903225806451613,
+   "profit_factor": 1.978353029509597,
+   "expectancy": 0.6860137358867507,
+   "expectancy_r": 0.6264437722242557,
+   "avg_winner": 4.778154563385439,
+   "avg_loser": -0.9880438753627128,
+   "avg_bars_held": 84.48387096774194,
+   "capital_utilization": 0.0036060302982787993,
+   "sr_daily": 0.030505088542482933,
+   "rejected_orders": {
+    "min_qty": 60,
+    "margin": 0,
+    "invalid_stop": 0
+   }
+  },
+  "status": "passed_stage1",
+  "rejection_reason": "",
+  "created_at": "2026-12-19T05:06:04.953382"
+ },
+ "graveyard": {
+  "failed_stage": 4,
+  "reason": "WF positive folds 50% (need 60%), aggregate OOS 42.50, DSR 0.873 (need 0.95) with 1 trials"
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "total": 3,
+ "items": [
+  {
+   "id": 1,
+   "name": "ema_trend-BTCUSDT-4h-1",
+   "family": "ema_trend",
+   "instrument": "BTCUSDT",
+   "portfolio": "crypto",
+   "timeframe": "4h",
+   "style": "swing",
+   "params": {
+    "atr_stop": 3.0,
+    "direction": "both",
+    "fast": 20,
+    "slow": 100
+   },
+   "stage": 3,
+   "status": "rejected",
+   "compat_score": 0.0,
+   "summary": {
+    "train": {
+     "net_profit": 21.26642581248882,
+     "profit_factor": 1.978353029509597,
+     "n_trades": 31,
+     "sharpe": 0.5827988982911894,
+     "max_drawdown": 0.05409434933325252
+    }
+   },
+   "parent_id": null,
+   "created_at": "2026-12-19T05:06:04.957762",
+   "updated_at": "2026-12-19T05:06:20.713046"
+  },
+  {
+   "id": 3,
+   "name": "ts_momentum-BTCUSDT-4h-3",
+   "family": "ts_momentum",
+   "instrument": "BTCUSDT",
+   "portfolio": "crypto",
+   "timeframe": "4h",
+   "style": "swing",
+   "params": {
+    "atr_stop": 4.0,
+    "direction": "both",
+    "lookback": 48,
+    "z": 0.5
+   },
+   "stage": 2,
+   "status": "rejected",
+   "compat_score": 0.0,
+   "summary": {
+    "train": {
+     "net_profit": 21.664796285507066,
+     "profit_factor": 1.7862891425716396,
+     "n_trades": 51,
+     "sharpe": 0.790857316274394,
+     "max_drawdown": 0.03260963253160043
+    }
+   },
+   "parent_id": null,
+   "created_at": "2026-12-19T05:06:21.996560",
+   "updated_at": "2026-12-19T05:06:30.454703"
+  },
+  {
+   "id": 2,
+   "name": "donchian_breakout-BTCUSDT-4h-2",
+   "family": "donchian_breakout",
+   "instrument": "BTCUSDT",
+   "portfolio": "crypto",
+   "timeframe": "4h",
+   "style": "swing",
+   "params": {
+    "atr_stop": 3.0,
+    "direction": "long",
+    "entry_n": 40,
+    "exit_n": 20
+   },
+   "stage": 1,
+   "status": "rejected",
+   "compat_score": 0.0,
+   "summary": {
+    "train": {
+     "net_profit": 43.24337326361206,
+     "profit_factor": 3.853172542679507,
+     "n_trades": 23,
+     "sharpe": 1.209284962869619,
+     "max_drawdown": 0.05095337545450018
+    }
+   },
+   "parent_id": null,
+   "created_at": "2026-12-19T05:06:21.065902",
+   "updated_at": "2026-12-19T05:06:21.668340"
+  }
+ ]
+}

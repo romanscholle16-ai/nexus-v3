@@ -1,0 +1,865 @@
+{
+ "items": [
+  {
+   "id": 551,
+   "source": "binance_vision_um",
+   "instrument": "BTCUSDT",
+   "data_type": "ohlcv",
+   "resolution": "12h",
+   "rows": 4416,
+   "version": 1,
+   "start": "2020-12-01T00:00:00",
+   "end": "2026-12-17T12:00:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 4416,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 0,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 1,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 4416,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 0,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 1,
+     "status": "pass"
+    }
+   },
+   "sha256": "1ead9aff50c89c12e47a6c2fa596d253ad6fd80df2f60a500f52aa3a0d6b70f5",
+   "retrieved_at": "2026-12-19T05:03:13.769721"
+  },
+  {
+   "id": 329,
+   "source": "binance_vision_um",
+   "instrument": "BTCUSDT",
+   "data_type": "ohlcv",
+   "resolution": "15m",
+   "rows": 106848,
+   "version": 1,
+   "start": "2023-12-01T00:00:00",
+   "end": "2026-12-17T23:45:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 106848,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 4,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 101,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 106848,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 4,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 101,
+     "status": "pass"
+    }
+   },
+   "sha256": "470c900eeca7f6bd87d256e0b7edfe424d87ca3c1ef9fb59d1519ef736f9df12",
+   "retrieved_at": "2026-12-19T05:01:10.677877"
+  },
+  {
+   "id": 641,
+   "source": "binance_vision_um",
+   "instrument": "BTCUSDT",
+   "data_type": "ohlcv",
+   "resolution": "1d",
+   "rows": 2208,
+   "version": 1,
+   "start": "2020-12-01T00:00:00",
+   "end": "2026-12-17T00:00:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 2208,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 0,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 0,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 2208,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 0,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 0,
+     "status": "pass"
+    }
+   },
+   "sha256": "8879bde2fd3783b3cb04258e3d5513ffb1fb32051fdf5d9dc91264d6ba140e44",
+   "retrieved_at": "2026-12-19T05:04:00.181480"
+  },
+  {
+   "id": 461,
+   "source": "binance_vision_um",
+   "instrument": "BTCUSDT",
+   "data_type": "ohlcv",
+   "resolution": "1h",
+   "rows": 44232,
+   "version": 1,
+   "start": "2021-12-01T00:00:00",
+   "end": "2026-12-17T23:00:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 44232,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 1,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 59,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 44232,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 1,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 59,
+     "status": "pass"
+    }
+   },
+   "sha256": "f7e22516b52181b1509495fbafea5fc194d29384bca85a965b3e6fa85ac70121",
+   "retrieved_at": "2026-12-19T05:02:27.225550"
+  },
+  {
+   "id": 197,
+   "source": "binance_vision_um",
+   "instrument": "BTCUSDT",
+   "data_type": "ohlcv",
+   "resolution": "1m",
+   "rows": 550080,
+   "version": 1,
+   "start": "2025-12-01T00:00:00",
+   "end": "2026-12-17T23:59:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 550080,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 0,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 880,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 550080,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 0,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 880,
+     "status": "pass"
+    }
+   },
+   "sha256": "a26b9afdf5905107a489b55b1e2ad73f825b5f89633cea422fa926006fe9182b",
+   "retrieved_at": "2026-12-19T04:59:38.463289"
+  },
+  {
+   "id": 383,
+   "source": "binance_vision_um",
+   "instrument": "BTCUSDT",
+   "data_type": "ohlcv",
+   "resolution": "30m",
+   "rows": 53424,
+   "version": 1,
+   "start": "2023-12-01T00:00:00",
+   "end": "2026-12-17T23:30:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 53424,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 2,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 49,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 53424,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 2,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 49,
+     "status": "pass"
+    }
+   },
+   "sha256": "5da5b1bad27ec3a2cdfc777ddccd96fd9d9497c2e2015eab353d98612c36ed96",
+   "retrieved_at": "2026-12-19T05:01:43.181022"
+  },
+  {
+   "id": 233,
+   "source": "binance_vision_um",
+   "instrument": "BTCUSDT",
+   "data_type": "ohlcv",
+   "resolution": "3m",
+   "rows": 271200,
+   "version": 1,
+   "start": "2025-06-01T00:00:00",
+   "end": "2026-12-17T23:57:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 271200,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 5,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 361,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 271200,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 5,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 361,
+     "status": "pass"
+    }
+   },
+   "sha256": "e3636a99ebb291aba9f46bfe49f6b701f30df1c135fc750fc4b24335963d920a",
+   "retrieved_at": "2026-12-19T05:00:04.968214"
+  },
+  {
+   "id": 167,
+   "source": "binance_vision_um",
+   "instrument": "BTCUSDT",
+   "data_type": "ohlcv",
+   "resolution": "4h",
+   "rows": 13248,
+   "version": 2,
+   "start": "2020-12-01T00:00:00",
+   "end": "2026-12-17T20:00:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 13248,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 0,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 8,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 13248,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 0,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 8,
+     "status": "pass"
+    }
+   },
+   "sha256": "3f35e4188e722fbe6c7d0233c04db7c71220d122f045fd51764c0ee5138cc9ce",
+   "retrieved_at": "2026-12-19T04:59:02.677600"
+  },
+  {
+   "id": 275,
+   "source": "binance_vision_um",
+   "instrument": "BTCUSDT",
+   "data_type": "ohlcv",
+   "resolution": "5m",
+   "rows": 215136,
+   "version": 1,
+   "start": "2024-12-01T00:00:00",
+   "end": "2026-12-17T23:55:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 215136,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 5,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 238,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 215136,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 5,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 238,
+     "status": "pass"
+    }
+   },
+   "sha256": "6d7ebec56b1f530b7af0bc2d01b651d982afb7ebb73cb79ca7f81b7f8eec8bb9",
+   "retrieved_at": "2026-12-19T05:00:35.050228"
+  },
+  {
+   "id": 163,
+   "source": "binance_vision_um",
+   "instrument": "BTCUSDT",
+   "data_type": "funding",
+   "resolution": "8h",
+   "rows": 6573,
+   "version": 1,
+   "start": "2020-12-01T00:00:00",
+   "end": "2026-11-30T16:00:00",
+   "validation_status": "pass",
+   "quality": {
+    "rows": 6573,
+    "mean_rate": 9.880133881028451e-05
+   },
+   "sha256": "7e35c2b7aa9bc3d54cf1eda0e4066aee4ad6ec4f63838ccd1fb93ff449bc2bd8",
+   "retrieved_at": "2026-12-19T04:58:34.413172"
+  },
+  {
+   "id": 1188,
+   "source": "binance_vision_um",
+   "instrument": "ETHUSDT",
+   "data_type": "ohlcv",
+   "resolution": "12h",
+   "rows": 4416,
+   "version": 1,
+   "start": "2020-12-01T00:00:00",
+   "end": "2026-12-17T12:00:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 4416,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 0,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 1,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 4416,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 0,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 1,
+     "status": "pass"
+    }
+   },
+   "sha256": "b9e770cfc64355518a94324281dbd7de0197272d75fe4424b72aef4af031c703",
+   "retrieved_at": "2026-12-19T05:09:26.338221"
+  },
+  {
+   "id": 876,
+   "source": "binance_vision_um",
+   "instrument": "ETHUSDT",
+   "data_type": "ohlcv",
+   "resolution": "15m",
+   "rows": 106848,
+   "version": 1,
+   "start": "2023-12-01T00:00:00",
+   "end": "2026-12-17T23:45:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 106848,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 4,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 100,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 106848,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 4,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 100,
+     "status": "pass"
+    }
+   },
+   "sha256": "087b5d1240a528e76edc6db2723845701d334dcfb7d7a802c32bc0b9383c89d8",
+   "retrieved_at": "2026-12-19T05:06:37.952131"
+  },
+  {
+   "id": 1278,
+   "source": "binance_vision_um",
+   "instrument": "ETHUSDT",
+   "data_type": "ohlcv",
+   "resolution": "1d",
+   "rows": 2208,
+   "version": 1,
+   "start": "2020-12-01T00:00:00",
+   "end": "2026-12-17T00:00:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 2208,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 0,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 0,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 2208,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 0,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 0,
+     "status": "pass"
+    }
+   },
+   "sha256": "c4e47d2876d9d1a8c09085b36f53b893f8590aa6d4d652cfd1e0ee361c1f9c7d",
+   "retrieved_at": "2026-12-19T05:10:11.761507"
+  },
+  {
+   "id": 1008,
+   "source": "binance_vision_um",
+   "instrument": "ETHUSDT",
+   "data_type": "ohlcv",
+   "resolution": "1h",
+   "rows": 44232,
+   "version": 1,
+   "start": "2021-12-01T00:00:00",
+   "end": "2026-12-17T23:00:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 44232,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 1,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 61,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 44232,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 1,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 61,
+     "status": "pass"
+    }
+   },
+   "sha256": "0bf547541490e39df3254ed821c499b36dec7041995b1a4a842858bfff89f23d",
+   "retrieved_at": "2026-12-19T05:07:56.427070"
+  },
+  {
+   "id": 744,
+   "source": "binance_vision_um",
+   "instrument": "ETHUSDT",
+   "data_type": "ohlcv",
+   "resolution": "1m",
+   "rows": 550080,
+   "version": 1,
+   "start": "2025-12-01T00:00:00",
+   "end": "2026-12-17T23:59:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 550080,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 0,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 880,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 550080,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 0,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 880,
+     "status": "pass"
+    }
+   },
+   "sha256": "8dac1d6f7b58611621b2608d68a1fca9f65864b1f0fcd65e1ffa7b5eb6e66026",
+   "retrieved_at": "2026-12-19T05:05:03.239183"
+  },
+  {
+   "id": 930,
+   "source": "binance_vision_um",
+   "instrument": "ETHUSDT",
+   "data_type": "ohlcv",
+   "resolution": "30m",
+   "rows": 53424,
+   "version": 1,
+   "start": "2023-12-01T00:00:00",
+   "end": "2026-12-17T23:30:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 53424,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 2,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 51,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 53424,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 2,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 51,
+     "status": "pass"
+    }
+   },
+   "sha256": "6582a4b211c220d048e8f541b3079dfc18b2518ee28a20731e9768451c5d8682",
+   "retrieved_at": "2026-12-19T05:07:12.722660"
+  },
+  {
+   "id": 780,
+   "source": "binance_vision_um",
+   "instrument": "ETHUSDT",
+   "data_type": "ohlcv",
+   "resolution": "3m",
+   "rows": 271200,
+   "version": 1,
+   "start": "2025-06-01T00:00:00",
+   "end": "2026-12-17T23:57:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 271200,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 5,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 308,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 271200,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 5,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 308,
+     "status": "pass"
+    }
+   },
+   "sha256": "8b6a66385f506e0f2639baf56a4f526130dfc6c4c78cc1f4340c261feba1a919",
+   "retrieved_at": "2026-12-19T05:05:32.474312"
+  },
+  {
+   "id": 1098,
+   "source": "binance_vision_um",
+   "instrument": "ETHUSDT",
+   "data_type": "ohlcv",
+   "resolution": "4h",
+   "rows": 13248,
+   "version": 1,
+   "start": "2020-12-01T00:00:00",
+   "end": "2026-12-17T20:00:00",
+   "validation_status": "pass",
+   "quality": {
+    "pre_clean": {
+     "rows": 13248,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 0,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 5,
+     "status": "pass"
+    },
+    "cleaning": {
+     "dropped_duplicates": 0,
+     "dropped_invalid": 0
+    },
+    "post_clean": {
+     "rows": 13248,
+     "duplicates": 0,
+     "unsorted": false,
+     "misaligned_ts": 0,
+     "invalid_ohlc": 0,
+     "nonpositive_price": 0,
+     "nan_rows": 0,
+     "negative_volume": 0,
+     "zero_volume": 0,
+     "gaps": 0,
+     "missing_bars": 0,
+     "extreme_moves": 5,
+    

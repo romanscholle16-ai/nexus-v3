@@ -1,0 +1,71 @@
+{
+ "portfolio": "index",
+ "instruments": [
+  {
+   "instrument": "NAS100",
+   "quote": {
+    "bid": null,
+    "ask": null,
+    "last": 27826.762,
+    "funding_rate": null,
+    "regime": "",
+    "volatility": null,
+    "ts": "2026-12-19T05:08:35.581094",
+    "source": "yahoo cash index (no bid/ask)"
+   },
+   "strategies": [],
+   "rejected_count": 0,
+   "experiments_by_timeframe": {},
+   "open_positions": [],
+   "paper_closed_trades": 0,
+   "paper_net_pnl": 0,
+   "recent_signals": [],
+   "spec": {
+    "version": 1,
+    "financing": {
+     "annual_rate_long": 0.08,
+     "annual_rate_short": 0.03,
+     "day_count": 360,
+     "rollover_time": "21:00 UTC (approx 17:00 New York)",
+     "triple_day": "Wednesday"
+    },
+    "funding": null,
+    "verification": {
+     "fields": {
+      "product_type": "UNVERIFIED",
+      "contract_size": "CONSERVATIVE_ESTIMATE",
+      "tick_size": "CONSERVATIVE_ESTIMATE",
+      "min_qty": "CONSERVATIVE_ESTIMATE",
+      "qty_step": "CONSERVATIVE_ESTIMATE",
+      "maker_fee": "CONSERVATIVE_ESTIMATE",
+      "taker_fee": "CONSERVATIVE_ESTIMATE",
+      "max_leverage": "UNVERIFIED",
+      "maintenance_margin_rate": "CONSERVATIVE_ESTIMATE",
+      "funding": "NOT_APPLICABLE",
+      "overnight_financing": "CONSERVATIVE_ESTIMATE",
+      "trading_hours": "UNVERIFIED"
+     },
+     "unverified": [
+      "product_type",
+      "contract_size",
+      "tick_size",
+      "min_qty",
+      "qty_step",
+      "maker_fee",
+      "taker_fee",
+      "max_leverage",
+      "maintenance_margin_rate",
+      "overnight_financing",
+      "trading_hours"
+     ],
+     "fully_verified": false
+    }
+   }
+  }
+ ],
+ "session": {
+  "new_york_time": "Sat 00:11",
+  "cash_session_open": false,
+  "note": "US cash session 09:30-16:00 ET (exchange holidays not modelled in this indicator)"
+ }
+}

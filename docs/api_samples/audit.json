@@ -1,0 +1,57 @@
+[
+ {
+  "ts": "2026-12-19T05:10:11.762061",
+  "actor": "data",
+  "event": "clean_dataset",
+  "details": {
+   "instrument": "ETHUSDT",
+   "tf": "1d",
+   "version": 1,
+   "rows": 2208
+  }
+ },
+ {
+  "ts": "2026-12-19T05:09:26.338912",
+  "actor": "data",
+  "event": "clean_dataset",
+  "details": {
+   "instrument": "ETHUSDT",
+   "tf": "12h",
+   "version": 1,
+   "rows": 4416
+  }
+ },
+ {
+  "ts": "2026-12-19T05:08:40.031622",
+  "actor": "data",
+  "event": "clean_dataset",
+  "details": {
+   "instrument": "ETHUSDT",
+   "tf": "4h",
+   "version": 1,
+   "rows": 13248
+  }
+ },
+ {
+  "ts": "2026-12-19T05:07:56.427849",
+  "actor": "data",
+  "event": "clean_dataset",
+  "details": {
+   "instrument": "ETHUSDT",
+   "tf": "1h",
+   "version": 1,
+   "rows": 44232
+  }
+ },
+ {
+  "ts": "2026-12-19T05:07:12.723281",
+  "actor": "data",
+  "event": "clean_dataset",
+  "details": {
+   "instrument": "ETHUSDT",
+   "tf": "30m",
+   "version": 1,
+   "rows": 53424
+  }
+ }
+]

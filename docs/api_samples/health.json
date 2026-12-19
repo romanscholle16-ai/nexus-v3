@@ -1,0 +1,39 @@
+{
+ "worker_running": false,
+ "supervisor_running": false,
+ "worker_heartbeat_age_s": null,
+ "market_feed_age_s": 159.653846,
+ "status": "degraded",
+ "database_ok": true,
+ "processes": [
+  {
+   "name": "supervisor",
+   "pid": null,
+   "running": false
+  },
+  {
+   "name": "worker",
+   "pid": null,
+   "running": false
+  },
+  {
+   "name": "api",
+   "pid": null,
+   "running": false
+  }
+ ],
+ "running_jobs": [],
+ "recent_failed_jobs": [],
+ "job_counts": [],
+ "research_queue_candidates": 0,
+ "rejected_experiments": 0,
+ "last_research_cycle": null,
+ "last_data_refresh": null,
+ "last_backup": null,
+ "system": {
+  "cpu_percent": 0.0,
+  "memory_percent": 4.6,
+  "disk_free_gb": 63.619334144
+ },
+ "agents_note": "Runtime work is done by local worker jobs (no AI agents run after deployment)."
+}
