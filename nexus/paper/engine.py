@@ -177,6 +177,8 @@ def tick(log=print) -> dict:
             px = px if filled >= p.qty else (q["bid"] if p.side > 0 else q["ask"]) * (1 - p.side * 0.001)
             _close(s, p, px, "strategy_suspended", False, _top(book)); events["fills"] += 1
     # 2) new bar signals
+    from ..services.allocation import weights as _alloc_weights
+    alloc_w = _alloc_weights()
     for stg in strats:
         q = quotes.get(stg.instrument)
         if not q:
@@ -213,7 +215,7 @@ def tick(log=print) -> dict:
                 if acc.suspended or breaches:
                     reason = f"risk limits: {breaches or acc.suspend_reason}"
                 sz = None
-                alloc = json.loads(stg.summary or "{}").get("allocation_weight")
+                alloc = alloc_w.get(stg.id)
                 n_live = len(strats)
                 trade_risk = st["risk"]["max_trade_risk"] * risk_multiplier(alloc, n_live)
                 if not reason:

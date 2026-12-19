@@ -367,8 +367,28 @@ def settings_get():
     return get_settings()
 
 
+RISK_CEILINGS = {k: v for k, v in __import__("nexus.core.config", fromlist=["DEFAULT_SETTINGS"]).DEFAULT_SETTINGS["risk"].items()
+                 if k != "correlation_threshold"}
+
+
+def _check_risk(value: dict) -> None:
+    """Risk settings may be tightened from the dashboard but never loosened beyond the mandated limits."""
+    for k, cap in RISK_CEILINGS.items():
+        if k in value and float(value[k]) > cap:
+            raise HTTPException(400, f"risk.{k}={value[k]} exceeds the mandated maximum {cap}; risk can only be reduced")
+        if k in value and float(value[k]) <= 0:
+            raise HTTPException(400, f"risk.{k} must be positive")
+    if "correlation_threshold" in value and not 0 < float(value["correlation_threshold"]) <= 0.7:
+        raise HTTPException(400, "correlation_threshold must be in (0, 0.7] (a higher value would loosen the cluster limit)")
+
+
 @app.put("/api/settings/{key}")
 def settings_put(key: str, value=Body(...)):
+    if key == "risk":
+        if not isinstance(value, dict):
+            raise HTTPException(400, "risk settings must be an object")
+        _check_risk(value)
+        value = {**get_settings()["risk"], **value}
     try:
         set_setting(key, value)
     except KeyError:
@@ -384,6 +404,149 @@ def control(action: str):
     sysset = get_settings()["system"]; sysset["paused"] = action == "pause"
     set_setting("system", sysset); audit("api", action, {})
     return {"paused": sysset["paused"]}
+
+
+# ---------------- services / agents / admin ----------------
+@app.get("/api/system")
+def system_snapshot():
+    from ..services.health import snapshot
+    return json_safe(snapshot())
+
+
+@app.get("/api/agents")
+def agents(limit: int = 60):
+    from ..services import SERVICES
+    from ..core.db import Task
+    with session() as s:
+        last = {}
+        for name in SERVICES:
+            a = s.scalars(select(AuditLog).where(AuditLog.actor == name).order_by(desc(AuditLog.id))).first()
+            last[name] = {"ts": a.ts.isoformat(), "event": a.event, "details": _j(a.details)} if a else None
+        counts = {}
+        for svc, st_, n in s.execute(select(Task.service, Task.status, func.count()).group_by(Task.service, Task.status)).all():
+            counts.setdefault(svc, {})[st_] = n
+        tasks = list(s.scalars(select(Task).order_by(desc(Task.id)).limit(limit)))
+        acts = list(s.scalars(select(AuditLog).where(AuditLog.actor.in_(list(SERVICES) + ["validator", "evolution", "orchestrator", "paper", "specs"]))
+                              .order_by(desc(AuditLog.id)).limit(limit)))
+    # services that are stages of the pipeline report through the validator/evolution actors
+    alias = {"development": "validator", "anti_overfitting": "validator", "regime_detection": "market_analysis",
+             "optimization": "evolution", "discovery": "evolution", "risk": "paper"}
+    with session() as s:
+        for k, a in alias.items():
+            if last.get(k) is None:
+                x = s.scalars(select(AuditLog).where(AuditLog.actor == a).order_by(desc(AuditLog.id))).first()
+                last[k] = {"ts": x.ts.isoformat(), "event": x.event, "details": _j(x.details), "via": a} if x else None
+    return json_safe({
+        "services": [{"name": n, "role": d, "last_activity": last.get(n), "tasks": counts.get(n, {})} for n, d in SERVICES.items()],
+        "tasks": [{"id": t.id, "service": t.service, "kind": t.kind, "payload": _j(t.payload), "status": t.status,
+                   "priority": t.priority, "attempts": t.attempts, "max_attempts": t.max_attempts,
+                   "created_at": t.created_at.isoformat(), "finished_at": t.finished_at.isoformat() if t.finished_at else None,
+                   "result": t.result[:300], "error": t.error[:300]} for t in tasks],
+        "activity": [{"ts": a.ts.isoformat(), "actor": a.actor, "event": a.event, "details": _j(a.details)} for a in acts],
+        "note": "Services are deterministic local Python processes; no AI model or paid API is used after deployment."})
+
+
+@app.get("/api/data/health")
+def data_health():
+    from ..services.quality import check
+    return json_safe(cached("dq", 60, check))
+
+
+@app.get("/api/regimes")
+def regimes():
+    from ..core.db import MarketRegime
+    with session() as s:
+        rows = list(s.scalars(select(MarketRegime).order_by(desc(MarketRegime.bar_ts)).limit(500)))
+    latest = {}
+    for r in rows:
+        latest.setdefault((r.instrument, r.timeframe), r)
+    return json_safe({"current": [{"instrument": r.instrument, "timeframe": r.timeframe, "bar_ts": r.bar_ts.isoformat(),
+                                   "regime": r.regime, "adx": r.adx, "vol_pct": r.vol_pct, "trend_dir": r.trend_dir,
+                                   "ret_20": r.ret_20} for r in latest.values()]})
+
+
+@app.get("/api/research/plan")
+def research_plan(limit: int = 20):
+    from ..services.coordinator import plan
+    return json_safe({"plan": cached(f"plan:{limit}", 120, lambda: plan(limit))})
+
+
+@app.get("/api/risk")
+def risk_state():
+    from ..paper.engine import _equity, _period_start
+    from ..risk.risk import limit_breaches
+    st = get_settings(); lim = st["risk"]
+    with session() as s:
+        quotes = {q.instrument: {"bid": q.bid, "ask": q.ask} for q in s.scalars(select(Quote)) if q.bid and q.ask}
+        out = []
+        for acc in s.scalars(select(PaperAccount)):
+            eq, open_risk, margin = _equity(s, acc.portfolio, quotes)
+            d0 = _period_start(s, acc.portfolio, "day", eq); w0 = _period_start(s, acc.portfolio, "week", eq)
+            npos = s.scalar(select(func.count()).select_from(PaperPosition).where(PaperPosition.portfolio == acc.portfolio,
+                                                                                  PaperPosition.is_open == True))
+            out.append({"portfolio": acc.portfolio, "equity": eq, "peak_equity": acc.peak_equity,
+                        "drawdown": (acc.peak_equity - eq) / acc.peak_equity if acc.peak_equity else 0,
+                        "daily_loss": max(0.0, (d0 - eq) / d0) if d0 else 0, "weekly_loss": max(0.0, (w0 - eq) / w0) if w0 else 0,
+                        "open_risk": open_risk / eq if eq else 0, "margin_used": margin / eq if eq else 0,
+                        "open_positions": npos, "suspended": acc.suspended, "suspend_reason": acc.suspend_reason,
+                        "breaches": limit_breaches(eq, acc.peak_equity, d0, w0, lim)})
+    return json_safe({"limits": lim, "ceilings": RISK_CEILINGS, "portfolios": out,
+                      "live_trading_enabled": LIVE_TRADING_ENABLED})
+
+
+@app.post("/api/paper/{portfolio}/resume")
+def paper_resume(portfolio: str, body: dict = Body(...)):
+    """Manual review after a drawdown suspension. Requires typing 'RESUME <portfolio>' and a review note.
+    The high-water mark is re-based to current equity (recorded in the audit log with the old value);
+    risk limits are unchanged."""
+    if body.get("confirm") != f"RESUME {portfolio}" or len((body.get("note") or "").strip()) < 10:
+        raise HTTPException(400, f"confirm must equal 'RESUME {portfolio}' and note (>=10 chars) must explain the review")
+    from ..paper.engine import _equity
+    with session() as s:
+        acc = s.get(PaperAccount, portfolio)
+        if acc is None:
+            raise HTTPException(404)
+        if not acc.suspended:
+            raise HTTPException(400, "portfolio is not suspended")
+        quotes = {q.instrument: {"bid": q.bid, "ask": q.ask} for q in s.scalars(select(Quote)) if q.bid and q.ask}
+        eq, _, _ = _equity(s, portfolio, quotes)
+        old = {"peak_equity": acc.peak_equity, "reason": acc.suspend_reason}
+        acc.suspended = False; acc.suspend_reason = ""; acc.peak_equity = eq
+    audit("api", "portfolio_resumed", {"portfolio": portfolio, "previous": old, "new_peak": eq, "note": body["note"]})
+    return {"portfolio": portfolio, "resumed": True, "new_peak_equity": eq}
+
+
+@app.get("/api/specs/admin")
+def specs_admin():
+    from ..specs.specs import CRITICAL_FIELDS
+    rows = []
+    for sym in all_symbols():
+        sp = get_spec(sym); v = sp.verification()
+        rows.append({"symbol": sym, "portfolio": sp.portfolio, "version": sp.version, "verification": v,
+                     "fields": {f: sp.raw.get(f) for f in CRITICAL_FIELDS}})
+    with session() as s:
+        last = s.scalars(select(AuditLog).where(AuditLog.actor == "btcc_execution").order_by(desc(AuditLog.id))).first()
+    return json_safe({"instruments": rows, "critical_fields": CRITICAL_FIELDS,
+                      "last_monitor_check": {"ts": last.ts.isoformat(), **_j(last.details)} if last else None,
+                      "workflow": "Open the official BTCC page, copy the exact text, submit value + https://www.btcc.com/... URL + quote. "
+                                  "Each submission appends a new immutable spec version; nothing is overwritten."})
+
+
+@app.post("/api/specs/{symbol}/verify")
+def specs_verify(symbol: str, body: dict = Body(...)):
+    from ..specs.specs import record_verification, CRITICAL_FIELDS
+    if symbol not in all_symbols():
+        raise HTTPException(404, "unknown symbol")
+    updates = body.get("updates") or {}
+    bad = [f for f in updates if f not in CRITICAL_FIELDS and f not in ("max_qty", "spread_bps")]
+    if not updates or bad:
+        raise HTTPException(400, f"updates required; unknown fields {bad}")
+    try:
+        ver = record_verification(symbol, updates, verified_by=(body.get("verified_by") or "dashboard")[:64])
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    _cache.clear()
+    return {"symbol": symbol, "new_version": ver, "verification": get_spec(symbol).verification()}
 
 
 @app.get("/api/audit")

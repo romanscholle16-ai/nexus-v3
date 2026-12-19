@@ -37,3 +37,46 @@ def test_unknown_strategy_404():
 def test_specs_report_unverified():
     v = c.get("/api/specs").json()["verification"]
     assert all(not x["fully_verified"] for x in v.values())
+
+
+def test_new_endpoints_respond():
+    for path in ("/api/system", "/api/agents", "/api/data/health", "/api/regimes", "/api/risk", "/api/specs/admin"):
+        r = c.get(path); assert r.status_code == 200, (path, r.text)
+    assert c.get("/api/risk").json()["live_trading_enabled"] is False
+    names = {x["name"] for x in c.get("/api/agents").json()["services"]}
+    assert {"research_coordinator", "data_quality", "independent_verification", "health"} <= names
+
+
+def test_risk_settings_cannot_be_loosened():
+    r = c.put("/api/settings/risk", json={"max_trade_risk": 0.02})
+    assert r.status_code == 400
+    r = c.put("/api/settings/risk", json={"max_drawdown_suspend": 0.5})
+    assert r.status_code == 400
+    r = c.put("/api/settings/risk", json={"max_trade_risk": 0.004})     # tightening is allowed
+    assert r.status_code == 200 and r.json()["risk"]["max_trade_risk"] == 0.004
+    assert r.json()["risk"]["max_open_risk"] == 0.015                   # other keys preserved
+    c.put("/api/settings/risk", json={"max_trade_risk": 0.005})
+
+
+def test_spec_verification_requires_official_source():
+    r = c.post("/api/specs/BTCUSDT/verify", json={"updates": {"taker_fee": {"value": 0.0006, "source_url": "https://example.com", "quote": "taker 0.06%"}}})
+    assert r.status_code == 400
+    r = c.post("/api/specs/BTCUSDT/verify", json={"updates": {"taker_fee": {"value": 0.0006, "source_url": "https://www.btcc.com/en-CA/fees", "quote": ""}}})
+    assert r.status_code == 400
+    r = c.post("/api/specs/NOPE/verify", json={"updates": {}})
+    assert r.status_code == 404
+
+
+def test_spec_verification_appends_version():
+    from nexus.specs.specs import get_spec
+    v0 = get_spec("ETHUSDT").version
+    r = c.post("/api/specs/ETHUSDT/verify", json={"updates": {"tick_size": {"value": get_spec("ETHUSDT").tick_size,
+               "source_url": "https://www.btcc.com/en-CA/test-fixture", "quote": "test fixture quote"}}, "verified_by": "pytest"})
+    assert r.status_code == 200 and r.json()["new_version"] == v0 + 1
+    assert r.json()["verification"]["fields"]["tick_size"] == "VERIFIED"
+    assert get_spec("ETHUSDT", v0).version == v0                       # old version still retrievable
+
+
+def test_resume_requires_typed_confirmation():
+    r = c.post("/api/paper/crypto/resume", json={"confirm": "yes", "note": "x"})
+    assert r.status_code == 400

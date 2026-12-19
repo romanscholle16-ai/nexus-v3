@@ -36,34 +36,86 @@ def job_data():
             j["result"] = json.dumps(refresh_all(log=L))
 
 
-def job_research():
-    from ..discovery.explorer import explore
+def _handlers():
+    from ..services.coordinator import run_experiment
     from ..validation.pipeline import advance
+    from ..discovery.explorer import evolve
+    return {
+        "experiment": lambda family, instrument, tf: run_experiment(family, instrument, tf),
+        "validate": lambda strategy_id: {"result": str(advance(strategy_id, log=L))},
+        "evolve": lambda generations=2, pop=6: {"children": evolve(generations=generations, pop=pop, log=L)},
+    }
+
+
+def drain_queue(j, budget_s: float = 50 * 60) -> dict:
+    """Execute queued tasks (priority order, retries with backoff) within a time budget,
+    deferring when the machine is busy (resource-aware scheduling)."""
+    from ..services import queue
+    from ..services.health import busy
+    t0, n, deferred = time.time(), 0, ""
+    handlers = _handlers()
+    while not STOP.is_set() and time.time() - t0 < budget_s:
+        deferred = busy()
+        if deferred:
+            L(f"[queue] deferring research: {deferred}"); break
+        t = queue.run_one(handlers, log=L)
+        if t is None:
+            break
+        n += 1
+        if j:
+            jobs.heartbeat(j["id"])
+        HEARTBEAT_FILE.write_text(utcnow().isoformat())
+    return {"tasks_run": n, "deferred": deferred}
+
+
+def job_research():
+    from ..services.coordinator import coordinate
     st = get_settings()
     with jobs.run_job("research_cycle") as j:
         if not j:
             return
-        cands = explore(st["research"]["experiments_per_cycle"], log=L)
-        jobs.heartbeat(j["id"])
-        with session() as s:   # also resume any candidates left mid-pipeline (e.g. after a crash)
-            pending = [x.id for x in s.scalars(select(Strategy).where(Strategy.status == "candidate"))]
-        for sid in pending:
-            if STOP.is_set():
-                break
-            advance(sid, log=L); jobs.heartbeat(j["id"])
-        j["result"] = json.dumps({"new_candidates": cands, "validated": pending})
+        planned = coordinate(st["research"]["experiments_per_cycle"])
+        ran = drain_queue(j)
+        j["result"] = json.dumps({"experiments_queued": planned["experiments_queued"],
+                                  "validations_queued": planned["validations_queued"], **ran})
 
 
 def job_evolve():
-    from ..discovery.explorer import evolve
-    from ..validation.pipeline import advance
+    from ..services import queue
     with jobs.run_job("evolution") as j:
         if not j:
             return
-        kids = evolve(generations=2, pop=6, log=L)
-        for sid in kids:
-            advance(sid, log=L); jobs.heartbeat(j["id"])
-        j["result"] = json.dumps({"children": kids})
+        queue.enqueue("optimization", "evolve", {"generations": 2, "pop": 6}, dedup_key="evolve", priority=2.0)
+        j["result"] = json.dumps(drain_queue(j))
+
+
+def job_services():
+    """Market analysis, data quality and portfolio construction (every 30 min)."""
+    from ..services import market, quality, allocation
+    with jobs.run_job("services") as j:
+        if not j:
+            return
+        out = {}
+        for name, fn in (("market_analysis", market.analyse_all), ("data_quality", quality.check),
+                         ("portfolio_construction", allocation.compute)):
+            try:
+                r = fn(); out[name] = "ok"
+                if name == "data_quality":
+                    out["data_summary"] = r["summary"]
+            except Exception as e:
+                out[name] = f"error: {e!r}"; audit(name, "service_error", {"error": repr(e)})
+        j["result"] = json.dumps(out)
+
+
+def job_verify():
+    """Daily: BTCC spec monitor + independent verification of paper/qualified strategies."""
+    from ..services import specmon, verifier
+    with jobs.run_job("verification") as j:
+        if not j:
+            return
+        sp = specmon.check(); vr = verifier.verify_all()
+        j["result"] = json.dumps({"spec_blocked": sp["blocked"], "verified": len(vr["results"]),
+                                  "failed": [r["strategy"] for r in vr["results"] if r["passed"] is False]})
 
 
 def job_monitor():
@@ -122,6 +174,8 @@ def main():
     L(f"NEXUS worker started pid={os.getpid()}")
     audit("orchestrator", "worker_start", {"pid": os.getpid()})
     jobs.recover_stale(log=L)
+    from ..services import queue as _q
+    _q.recover_stale(log=L, at_startup=True)
     threading.Thread(target=paper_loop, daemon=True, name="paper").start()
     threading.Thread(target=_stop_watch, daemon=True, name="stopwatch").start()
     cycles = 0
@@ -138,6 +192,8 @@ def main():
                         job_data()
                     if due("monitor", 5):
                         job_monitor()
+                    if due("services", 30):
+                        job_services()
                     if due("research_cycle", r["cycle_minutes"]):
                         job_research(); cycles += 1
                         if cycles % max(1, r["evolution_every_n_cycles"]) == 0:
@@ -146,8 +202,10 @@ def main():
                         job_report()
                     if due("backup", 24 * 60):
                         job_backup()
+                    if due("verification", 24 * 60):
+                        job_verify()
                 except Exception as e:
-                    L(f"[worker] scheduler error: {e!r}")
+                    L(f"[worker] scheduler error: {e!r}"); audit("orchestrator", "scheduler_error", {"error": repr(e)})
             STOP.wait(15)
     finally:
         audit("orchestrator", "worker_stop", {"pid": os.getpid()})
