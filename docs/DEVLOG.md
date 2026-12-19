@@ -47,3 +47,35 @@
 5. Historical bid/ask and order-book data are not used for backtests, because nothing free and
    honest is available. Backtests use modelled spread and slippage, and paper trading uses the
    real book.
+
+### Independent adversarial review (Opus anti-overfitting/execution reviewer): findings and resolution
+| # | Confirmed defect | Resolution | Regression test |
+|---|---|---|---|
+| 1 | DSR trial count only counted the same instrument/tf at that moment (1–6 trials) | trials = all experiments in the portfolio search space, floored at `min_dsr_trials`=100; trial-variance floor 1/T; zero-trade experiments excluded | test_review_regressions::test_common_calendar_holdout_and_trial_floor |
+| 2 | Walk-forward OOS folds were mostly train (selection) data | OOS folds now lie only inside the validation window, with a trailing in-sample re-optimisation and an embargo | real pipeline runs |
+| 3 | Per-timeframe 60/20/20 splits: one timeframe trained on another's holdout | ONE calendar holdout start per portfolio (crypto: 90 days, index: 30 days), fixed at first use; stage 5 is deferred (not failed, holdout not consumed) until ≥5 holdout trades exist | same |
+| 4 | Index 1d from Yahoo `range=max` was quarterly bars, yet passed validation | 10y range; resolution check (`wrong_resolution`); per-snapshot validation flags bad raw files as rejected (kept, never deleted); forming daily bar dropped | dataset rebuilt: US500/NAS100 1d = 2514 daily bars |
+| 5 | Paper positions of suspended strategies were left unmanaged | flattened at market (book walk) on the next tick | — |
+| 6 | Paper funding charged at most once per tick, using the current rate; backtest skipped funding for exits exactly at settlement; backtest accepted liquidation-inside-stop trades that paper rejects | all missed settlements charged using OKX settled-rate history; settlement-at-open owed by the position held into the open; engine rejects liquidation-inside-stop; cost stress also stresses funding | test_review_regressions (3 tests) |
+
+Plausible concerns also addressed: regime gate excludes "unknown" and has tighter concentration (≤1.25); holdout PF ≥ 1.1 and prior holdout uses are recorded; the Stage 11 benchmark is now the 1×-cost expectancy and needs mean R > 0 with ≥10 trades; no entry on a signal already on at window start.
+
+**Residual (documented, not fixed):**
+* The holdout is shared by all strategies in a portfolio. Uses are counted and reported, but stage 5 applies no multiplicity correction.
+* PBO measures the selection procedure over a sampled config set, not the exact search path.
+* Stage 9 ledger reconciliation shares accumulators with the engine. Fees and gross P&L are recomputed independently; funding and stop fills are not.
+* The geometric monthly average treats partial months as whole months.
+* With $300 crypto capital at 0.5% risk, many BTC entries are rejected for minimum order size. This biases trades toward low-volatility periods. Stage 10 rejects strategies with more than 25% of entries rejected.
+
+Research tables created before the fixes (3 strategies) were archived to `var/backups/pre_review_research_archive_*.zip` and reset. None had passed stage 4.
+
+### Session 1 close-out state (2026-12-19 ~05:35 UTC)
+* NEXUS running under the supervisor (API + worker); `check` reports HEALTHY; 73/73 tests pass; dashboard smoke test passes on every tab.
+* First research results on real data: 70 experiments (66 explore, 4 evolve), 11 candidates; graveyard by stage: 59 at stage 1, 7 at stage 2, 2 at stage 3, 2 at stage 4 (DSR at 100+ trials). **No strategy has passed stage 4, so none is paper trading yet.** This is the expected honest outcome of strict gates.
+* Live paper path verified against OKX via tests/test_paper_live.py: signal, book-walk fill, idempotent re-tick, stop exit. It found and fixed a bid/ask snapshot inconsistency.
+* Outstanding:
+  * (a) verify BTCC specs (manual)
+  * (b) install on the user's Windows PC
+  * (c) a real-time index bid/ask source
+  * (d) residual statistical items listed above
+  * (e) the UI shows PF=1e9 when there are no losing trades (JSON infinity sentinel)

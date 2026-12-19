@@ -82,6 +82,10 @@ def _equity(s, pf: str, quotes: dict) -> tuple[float, float, float]:
     return acc.cash + unreal, open_risk, margin
 
 
+def _top(book: dict) -> dict:
+    return {"bid": book["bids"][0][0], "ask": book["asks"][0][0]}
+
+
 def _close(s, p: PaperPosition, price: float, reason: str, maker: bool, quote: dict):
     spec = get_spec(p.instrument); cm = CostModel.from_spec(spec, "1m")
     fee = cm.fee(price * p.qty * spec.contract_size, maker=maker)
@@ -158,7 +162,7 @@ def tick(log=print) -> dict:
                 book = books.get(p.instrument) or S.okx_book(p.instrument); books[p.instrument] = book
                 px, filled = walk_book(book["bids"] if p.side > 0 else book["asks"], p.qty)
                 px = px if filled >= p.qty else trig * (1 - p.side * 0.001)   # thin book: conservative 10 bps
-                _close(s, p, px, "stop", False, q); events["fills"] += 1
+                _close(s, p, px, "stop", False, _top(book)); events["fills"] += 1
             elif p.take_profit and ((p.side > 0 and q["bid"] > p.take_profit) or (p.side < 0 and q["ask"] < p.take_profit)):
                 _close(s, p, p.take_profit, "take_profit", True, q); events["fills"] += 1
     # 1b) flatten positions of strategies that were suspended/rejected (never leave them unmanaged)
@@ -171,7 +175,7 @@ def tick(log=print) -> dict:
             book = books.get(p.instrument) or S.okx_book(p.instrument); books[p.instrument] = book
             px, filled = walk_book(book["bids"] if p.side > 0 else book["asks"], p.qty)
             px = px if filled >= p.qty else (q["bid"] if p.side > 0 else q["ask"]) * (1 - p.side * 0.001)
-            _close(s, p, px, "strategy_suspended", False, q); events["fills"] += 1
+            _close(s, p, px, "strategy_suspended", False, _top(book)); events["fills"] += 1
     # 2) new bar signals
     for stg in strats:
         q = quotes.get(stg.instrument)
@@ -197,7 +201,7 @@ def tick(log=print) -> dict:
                 book = books.get(stg.instrument) or S.okx_book(stg.instrument); books[stg.instrument] = book
                 px, filled = walk_book(book["bids"] if cur > 0 else book["asks"], pos.qty)
                 px = px if filled >= pos.qty else (q["bid"] if cur > 0 else q["ask"]) * (1 - cur * 0.001)
-                _close(s, pos, px, "signal", False, q); action = "exit"; events["fills"] += 1
+                _close(s, pos, px, "signal", False, _top(book)); action = "exit"; events["fills"] += 1
                 pos = None
             if pos is None and want != 0 and want != prev:
                 eq, open_risk, margin = _equity(s, stg.portfolio, quotes)
@@ -229,10 +233,11 @@ def tick(log=print) -> dict:
                     filled = round_qty(filled, spec.qty_step)
                     status = "filled" if filled >= sz.qty else ("partial" if filled >= spec.min_qty else "unfilled")
                     fee = cm.fee(px * filled * spec.contract_size) if filled >= spec.min_qty else 0.0
+                    # record the bid/ask of the SAME book snapshot the order was filled against
                     s.add(PaperOrder(strategy_id=stg.id, portfolio=stg.portfolio, instrument=stg.instrument, side=want,
                                      qty=sz.qty, order_type="market", intent="open", expected_price=expected,
                                      fill_price=px if status != "unfilled" else None, filled_qty=filled if status != "unfilled" else 0,
-                                     bid=q["bid"], ask=q["ask"], fee=fee, status=status,
+                                     bid=book["bids"][0][0], ask=book["asks"][0][0], fee=fee, status=status,
                                      reason=f"walked {len(book['asks'])}-level book; latency {lat}ms"))
                     if status != "unfilled":
                         acc.cash -= fee

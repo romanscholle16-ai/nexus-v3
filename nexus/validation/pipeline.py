@@ -96,9 +96,15 @@ def stage3(ctx, st, p, q):
         series[j] = ST.daily_returns(res.equity)
     M = pd.DataFrame(series).fillna(0.0).to_numpy()
     pbo = ST.pbo_cscv(M, S=8)
-    ok = frac >= 0.6 and med >= 0.5 * base.get("sr_daily", 0) and pbo["pbo"] <= q["max_pbo"]
-    reason = "" if ok else (f"neighbour profitability {frac:.0%} (need 60%), median neighbour SR {med:.4f} vs base "
-                            f"{base.get('sr_daily', 0):.4f}, PBO {pbo['pbo']:.2f} (max {q['max_pbo']})")
+    fails = []
+    if frac < 0.6:
+        fails.append(f"neighbour profitability {frac:.0%} < 60%")
+    if med < 0.5 * base.get("sr_daily", 0):
+        fails.append(f"median neighbour SR {med:.4f} < half of base {base.get('sr_daily', 0):.4f}")
+    if pbo["pbo"] > q["max_pbo"]:
+        fails.append(f"PBO {pbo['pbo']:.2f} > {q['max_pbo']}")
+    ok = not fails
+    reason = "; ".join(fails)
     return ok, {"neighbors": rows, "frac_profitable": frac, "median_neighbor_sr": med,
                 "base_sr": base.get("sr_daily", 0), "pbo": pbo, "n_configs": len(configs), "reason": reason}
 
@@ -135,9 +141,15 @@ def stage4(ctx, st, p, q):
     N, var_sr = n_trials(ctx, q.get("min_dsr_trials", 100))
     d = _daily(res_tv)
     dsr = ST.deflated_sharpe(d, N, max(var_sr, 1.0 / max(len(d), 1)))
-    ok = pos_frac >= q["min_wf_positive_frac"] and agg > 0 and dsr["dsr"] >= q["min_dsr"]
-    reason = "" if ok else (f"WF positive folds {pos_frac:.0%} (need {q['min_wf_positive_frac']:.0%}), "
-                            f"aggregate OOS {agg:.2f}, DSR {dsr['dsr']:.3f} (need {q['min_dsr']}) with {N} trials")
+    fails = []
+    if pos_frac < q["min_wf_positive_frac"]:
+        fails.append(f"WF positive folds {pos_frac:.0%} < {q['min_wf_positive_frac']:.0%}")
+    if agg <= 0:
+        fails.append(f"aggregate OOS profit {agg:.2f} <= 0")
+    if dsr["dsr"] < q["min_dsr"]:
+        fails.append(f"DSR {dsr['dsr']:.3f} < {q['min_dsr']} (SR {dsr['sr']:.4f}/day vs benchmark {dsr['sr0']:.4f} at {N} trials)")
+    ok = not fails
+    reason = "; ".join(fails)
     return ok, {"folds": oos, "positive_frac": pos_frac, "aggregate_oos_profit": agg, "embargo_bars": embargo,
                 "dsr": dsr, "reason": reason}
 
