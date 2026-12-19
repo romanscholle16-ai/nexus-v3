@@ -118,7 +118,7 @@ def opening_range(df, p):
     tz = p.get("session_tz", "UTC")
     loc = df.index.tz_localize("UTC").tz_convert(tz)
     day = pd.Series(loc.date, index=df.index)
-    delta = pd.Timedelta(df.index[1] - df.index[0]) if len(df) > 1 else pd.Timedelta(0)
+    delta = pd.Series(df.index).diff().dropna().min() if len(df) > 1 else pd.Timedelta(0)  # true bar size, not a session gap
     nxt = loc + delta     # bar end is known from the clock alone (no future rows needed)
     if tz == "UTC":
         last_bar = np.asarray(nxt.date != loc.date)

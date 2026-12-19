@@ -35,13 +35,15 @@ def validate_ohlcv(df: pd.DataFrame, tf_ms: int, session_aware: bool = False) ->
         gaps = gaps[gaps < limit]
     rep["gaps"] = int(len(gaps))
     rep["missing_bars"] = int(((gaps // tf_ms) - 1).sum()) if len(gaps) else 0
+    rep["median_spacing_ms"] = int(np.median(d)) if len(d) else 0
+    rep["wrong_resolution"] = bool(len(d) and np.median(d) > (4 * 86_400_000 if tf_ms >= 86_400_000 else 2 * tf_ms))
     r = np.log(df["close"]).diff().dropna()
     if len(r) > 50:
         mad = np.median(np.abs(r - np.median(r))) * 1.4826 or 1e-12
         rep["extreme_moves"] = int((np.abs(r) > 12 * mad).sum())
     else:
         rep["extreme_moves"] = 0
-    hard = rep["duplicates"] + rep["invalid_ohlc"] + rep["nonpositive_price"] + rep["nan_rows"] + rep["negative_volume"] + rep["misaligned_ts"]
+    hard = int(rep["wrong_resolution"]) * 10**6 + rep["duplicates"] + rep["invalid_ohlc"] + rep["nonpositive_price"] + rep["nan_rows"] + rep["negative_volume"] + rep["misaligned_ts"]
     rep["status"] = "pass" if hard == 0 and not rep["unsorted"] else "warn"
     return rep
 

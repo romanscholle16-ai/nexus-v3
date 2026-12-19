@@ -136,11 +136,23 @@ def tick(log=print) -> dict:
             if not q:
                 continue
             spec = get_spec(p.instrument)
-            last_f = now.replace(minute=0, second=0, microsecond=0)
-            last_f = last_f.replace(hour=(last_f.hour // 8) * 8)
-            if p.last_carry_ts < last_f and p.opened_at < last_f and q.get("funding") is not None:
-                pay = funding_payment(p.side, p.qty, spec.contract_size, q["last"], q["funding"])
-                p.carry_paid += pay; s.get(PaperAccount, p.portfolio).cash -= pay; p.last_carry_ts = last_f
+            # charge EVERY settlement (00/08/16 UTC) since the last one charged, incl. downtime
+            t = max(p.last_carry_ts, p.opened_at).replace(minute=0, second=0, microsecond=0)
+            t = t.replace(hour=(t.hour // 8) * 8) + dt.timedelta(hours=8)
+            hist = None
+            while t <= now:
+                if hist is None:
+                    try:
+                        hist = S.okx_funding_history(p.instrument)
+                    except Exception:
+                        hist = {}
+                ms = int(t.replace(tzinfo=dt.timezone.utc).timestamp() * 1000)
+                rate = hist.get(ms, q.get("funding"))   # settled rate if published, else current rate
+                if rate is not None:
+                    pay = funding_payment(p.side, p.qty, spec.contract_size, q["last"], rate)
+                    p.carry_paid += pay; s.get(PaperAccount, p.portfolio).cash -= pay
+                p.last_carry_ts = t
+                t += dt.timedelta(hours=8)
             trig = q["bid"] if p.side > 0 else q["ask"]
             if (p.side > 0 and trig <= p.stop_price) or (p.side < 0 and trig >= p.stop_price):
                 book = books.get(p.instrument) or S.okx_book(p.instrument); books[p.instrument] = book
@@ -149,6 +161,17 @@ def tick(log=print) -> dict:
                 _close(s, p, px, "stop", False, q); events["fills"] += 1
             elif p.take_profit and ((p.side > 0 and q["bid"] > p.take_profit) or (p.side < 0 and q["ask"] < p.take_profit)):
                 _close(s, p, p.take_profit, "take_profit", True, q); events["fills"] += 1
+    # 1b) flatten positions of strategies that were suspended/rejected (never leave them unmanaged)
+    with session() as s:
+        live_ids = {x.id for x in strats}
+        for p in list(s.scalars(select(PaperPosition).where(PaperPosition.is_open == True))):
+            q = quotes.get(p.instrument)
+            if p.strategy_id in live_ids or not q:
+                continue
+            book = books.get(p.instrument) or S.okx_book(p.instrument); books[p.instrument] = book
+            px, filled = walk_book(book["bids"] if p.side > 0 else book["asks"], p.qty)
+            px = px if filled >= p.qty else (q["bid"] if p.side > 0 else q["ask"]) * (1 - p.side * 0.001)
+            _close(s, p, px, "strategy_suspended", False, q); events["fills"] += 1
     # 2) new bar signals
     for stg in strats:
         q = quotes.get(stg.instrument)

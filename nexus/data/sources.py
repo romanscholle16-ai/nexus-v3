@@ -19,7 +19,7 @@ TF_MS = {"1m": 60_000, "3m": 180_000, "5m": 300_000, "15m": 900_000, "30m": 1_80
          "1h": 3_600_000, "4h": 14_400_000, "12h": 43_200_000, "1d": 86_400_000}
 CRYPTO_START = {"1m": 12, "3m": 18, "5m": 24, "15m": 36, "30m": 36, "1h": 60, "4h": 72, "12h": 72, "1d": 72}  # months back
 YAHOO_SYMBOL = {"US500": "^GSPC", "NAS100": "^NDX"}
-YAHOO_RANGE = {"5m": "60d", "15m": "60d", "30m": "60d", "1h": "730d", "1d": "max"}
+YAHOO_RANGE = {"5m": "60d", "15m": "60d", "30m": "60d", "1h": "730d", "1d": "10y"}  # "max" returns quarterly bars
 OKX_INST = {"BTCUSDT": "BTC-USDT-SWAP", "ETHUSDT": "ETH-USDT-SWAP", "SOLUSDT": "SOL-USDT-SWAP"}
 OKX_BAR = {"1m": "1m", "3m": "3m", "5m": "5m", "15m": "15m", "30m": "30m", "1h": "1H", "4h": "4H", "12h": "12Hutc", "1d": "1Dutc"}
 
@@ -138,3 +138,15 @@ def okx_candles_deep(symbol: str, tf: str, n: int = 1000) -> list[list]:
         rows = older + rows
         time.sleep(0.15)
     return rows[-n:]
+
+
+def okx_funding_history(symbol: str) -> dict[int, float]:
+    """Settled funding rates of the last ~100 settlements: {settlement_ts_ms: realized_rate}."""
+    r = _get("https://www.okx.com/api/v5/public/funding-rate-history", params={"instId": OKX_INST[symbol], "limit": 100}, timeout=10)
+    out = {}
+    for x in (r.json().get("data", []) if r is not None else []):
+        try:
+            out[int(x["fundingTime"])] = float(x.get("realizedRate") or x["fundingRate"])
+        except (KeyError, ValueError):
+            pass
+    return out

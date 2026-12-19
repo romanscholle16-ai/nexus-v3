@@ -150,7 +150,28 @@ def run_backtest(df: pd.DataFrame, sig: pd.DataFrame, spec: Spec, tf: str, cfg: 
                             fin_acc, net, reason, i - entry_i, risk_amt, eq_entry, entry_reg))
         pos = 0; qty = 0.0
 
+    def carry(i, at_open: bool):
+        nonlocal equity_cash, fund_acc, fin_acc
+        if pos == 0:
+            return
+        for t, r in fund_events.get(i, ()):
+            if (t == idx[i]) != at_open or t <= idx[entry_i]:
+                continue
+            if r is None:
+                pay = abs(funding_payment(1, qty, cs, o[i], spec.funding["fallback_rate_per_8h"]))
+            else:
+                pay = funding_payment(pos, qty, cs, o[i], r)
+            pay = pay * cost_mult if pay > 0 else pay / cost_mult      # stress: pay more, receive less
+            fund_acc += pay; equity_cash -= pay
+        for t in roll_bars.get(i, ()):
+            if (t == idx[i]) != at_open or t <= idx[entry_i]:
+                continue
+            ch = financing_charge(pos, o[i] * qty * cs, spec.financing, t.date()) * cost_mult
+            fin_acc += ch; equity_cash -= ch
+
     for i in range(len(idx)):
+        # 0) settlements exactly at this bar's open are owed by the position held into the open
+        carry(i, True)
         # 1) execute order decided at the previous close, at this bar's open
         if pending is not None:
             want, sd, tpd = pending; pending = None
@@ -167,8 +188,12 @@ def run_backtest(df: pd.DataFrame, sig: pd.DataFrame, spec: Spec, tf: str, cfg: 
                     q = round_qty(budget / per_unit, spec.qty_step)
                     max_q = round_qty(base * cfg.max_margin_frac * lev / (fill * cs), spec.qty_step)
                     q = min(q, max_q)
+                    liq_chk = liquidation_price(want, fill, lev, spec.mmr)
+                    stop_chk = fill - want * sd
                     if q < spec.min_qty:
                         rejected["min_qty" if max_q >= spec.min_qty else "margin"] += 1
+                    elif (want > 0 and liq_chk >= stop_chk) or (want < 0 and liq_chk <= stop_chk):
+                        rejected["liq_inside_stop"] = rejected.get("liq_inside_stop", 0) + 1
                     else:
                         pos, qty, entry, entry_i = want, q, fill, i
                         stop = fill - want * sd
@@ -179,22 +204,8 @@ def run_backtest(df: pd.DataFrame, sig: pd.DataFrame, spec: Spec, tf: str, cfg: 
                         equity_cash -= fees_acc
                         risk_amt = q * cs * sd; eq_entry = base
                         entry_reg = reg[i - 1] if (reg is not None and i > 0) else ""
-        # 2) carry costs occurring in this bar
-        if pos != 0 and i in fund_events:
-            for t, r in fund_events[i]:
-                if t <= idx[entry_i]:
-                    continue
-                if r is None:
-                    pay = abs(funding_payment(1, qty, cs, o[i], spec.funding["fallback_rate_per_8h"]))
-                else:
-                    pay = funding_payment(pos, qty, cs, o[i], r)
-                fund_acc += pay; equity_cash -= pay
-        if pos != 0 and i in roll_bars:
-            for t in roll_bars[i]:
-                if t <= idx[entry_i]:
-                    continue
-                ch = financing_charge(pos, o[i] * qty * cs, spec.financing, t.date())
-                fin_acc += ch; equity_cash -= ch
+        # 2) carry costs occurring inside this bar (after its open)
+        carry(i, False)
         # 3) intrabar protective exits (from the entry bar onward, stop first)
         if pos != 0:
             if pos > 0:
@@ -225,7 +236,7 @@ def run_backtest(df: pd.DataFrame, sig: pd.DataFrame, spec: Spec, tf: str, cfg: 
         # rejected order); exits/reversals whenever the desired position differs from the held one
         if pending is None and i < len(idx) - 1:
             want = int(s_sig[i])
-            changed = i == 0 or want != int(s_sig[i - 1])
+            changed = i > 0 and want != int(s_sig[i - 1])   # a signal already on at window start is not entered
             if (pos != 0 and want != pos) or (pos == 0 and want != 0 and changed):
                 pending = (want, s_stop[i], s_tp[i])
     if pos != 0:  # close at the final close for accounting (marked as end_of_data)

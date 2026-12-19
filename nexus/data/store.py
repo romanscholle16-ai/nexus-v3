@@ -10,7 +10,7 @@ from ..core.db import session, Dataset, utcnow, audit
 from . import sources as S
 from .validation import validate_ohlcv, clean_ohlcv
 
-VALIDATOR_VERSION = "2"  # bump when validation/cleaning logic changes -> new dataset version
+VALIDATOR_VERSION = "4"  # bump when validation/cleaning logic changes -> new dataset version
 KLINE_COLS = ["open_time", "open", "high", "low", "close", "volume", "close_time", "quote_volume",
               "count", "taker_buy_volume", "taker_buy_quote_volume", "ignore"]
 
@@ -73,6 +73,8 @@ def _parse_yahoo(blob: bytes, tf: str, retrieved: dt.datetime) -> pd.DataFrame:
     df["volume"] = df["volume"].fillna(0).astype(float)
     if tf == "1d":
         df.index = df.index.normalize()
+        # today's bar is still forming until the cash close (~21:00 UTC)
+        df = df[df.index + pd.Timedelta(hours=21) <= pd.Timestamp(retrieved)]
     else:  # drop incomplete (still-forming) bars: prevents incomplete-candle leakage
         df = df[df.index + pd.Timedelta(milliseconds=S.TF_MS[tf]) <= pd.Timestamp(retrieved)]
         et = df.index.tz_localize("UTC").tz_convert("America/New_York")
@@ -141,7 +143,19 @@ def build_clean(instrument: str, tf: str, portfolio: str) -> Dataset | None:
         source = "binance_vision_um"
     else:
         raws = _raw_rows("yahoo", instrument, ["ohlcv"], tf)
-        frames = [_parse_yahoo(Path(r.path).read_bytes(), tf, r.retrieved_at) for r in raws]
+        frames, kept = [], []
+        for r in raws:   # validate each immutable snapshot; flag (never delete) wrong-resolution ones
+            f = _parse_yahoo(Path(r.path).read_bytes(), tf, r.retrieved_at)
+            if r.validation_status == "rejected":
+                continue
+            rep = validate_ohlcv(f, S.TF_MS[tf], session_aware=True)
+            if rep.get("wrong_resolution"):
+                with session() as s:
+                    x = s.get(Dataset, r.id); x.validation_status = "rejected"
+                    x.quality_report = json.dumps({"rejected": "bar spacing does not match resolution", **rep})
+                continue
+            frames.append(f); kept.append(r)
+        raws = kept
         source = "yahoo"
     if not frames:
         return None

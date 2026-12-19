@@ -49,13 +49,16 @@ def _report(sid: int, stage: int, passed: bool, details: dict):
     audit("validator", f"stage{stage}_{'pass' if passed else 'fail'}", {"strategy": sid, "reason": details.get("reason", "")})
 
 
-def n_trials(ctx: Ctx) -> tuple[int, float]:
+def n_trials(ctx: Ctx, floor: int = 100) -> tuple[int, float]:
+    """Multiple-testing count = every experiment in the portfolio's search space (all instruments,
+    timeframes and families), floored so early candidates are not judged against a tiny registry."""
     with session() as s:
-        rows = s.scalars(select(Experiment.metrics).where(Experiment.instrument == ctx.instrument,
-                                                         Experiment.timeframe == ctx.tf)).all()
+        rows = s.scalars(select(Experiment.metrics)
+                         .where(Experiment.instrument.in_(get_settings()["markets"][ctx.portfolio]))).all()
     srs = [json.loads(r).get("sr_daily") for r in rows]
-    srs = [x for x in srs if x is not None]
-    return max(len(rows), 1), (float(np.var(srs, ddof=1)) if len(srs) > 2 else 0.0)
+    srs = [x for x in srs if x]   # zero-trade experiments carry no Sharpe information
+    var = float(np.var(srs, ddof=1)) if len(srs) > 2 else 0.0
+    return max(len(rows), floor), var
 
 
 def _daily(res) -> np.ndarray:
@@ -101,22 +104,27 @@ def stage3(ctx, st, p, q):
 
 
 def stage4(ctx, st, p, q):
+    """Walk-forward: every OOS fold lies inside the VALIDATION window (never seen by discovery).
+    Each fold re-optimises over {chosen params + neighbours} on a trailing in-sample window."""
     s, e = ctx.window("trainvalid")
     idx = ctx.df.loc[s:e].index
-    K = 6
-    folds = np.array_split(np.arange(len(idx)), K)
+    v0 = int(np.searchsorted(idx.values, np.datetime64(ctx.train_end)))
+    K = 4
+    folds = np.array_split(np.arange(v0, len(idx)), K)
+    is_len = max(v0 // 2, 200)
     embargo = max(5, len(idx) // 200)
     cands = [p] + neighbors(st.family, p)
     oos = []
-    for k in range(2, K):
-        is_s, is_e = idx[folds[max(0, k - 3)][0]], idx[folds[k - 1][-1]]
+    for k in range(K):
+        f0 = folds[k][0]
+        is_s, is_e = idx[max(0, f0 - embargo - is_len)], idx[max(1, f0 - embargo)]
         best, best_sr = None, -1e9
         for c in cands:   # re-optimise inside the in-sample window only
             _, m = run_window(ctx, st.family, c, start=is_s, end=is_e)
             if m.get("sr_daily", -1e9) > best_sr and m.get("n_trades", 0) >= 3:
                 best, best_sr = c, m["sr_daily"]
         best = best or p
-        o_s = idx[min(folds[k][0] + embargo, folds[k][-1])]; o_e = idx[folds[k][-1]]
+        o_s = idx[f0]; o_e = idx[folds[k][-1]]
         res, m = run_window(ctx, st.family, best, start=o_s, end=o_e)
         oos.append({"fold": k, "is": [str(is_s), str(is_e)], "oos": [str(o_s), str(o_e)], "params": best,
                     "net_profit": m.get("net_profit", 0), "n_trades": m.get("n_trades", 0),
@@ -124,8 +132,9 @@ def stage4(ctx, st, p, q):
     pos_frac = float(np.mean([f["net_profit"] > 0 for f in oos]))
     agg = float(np.sum([f["net_profit"] for f in oos]))
     res_tv, m_tv = run_window(ctx, st.family, p, "trainvalid")
-    N, var_sr = n_trials(ctx)
-    dsr = ST.deflated_sharpe(_daily(res_tv), N, var_sr if var_sr > 0 else None)
+    N, var_sr = n_trials(ctx, q.get("min_dsr_trials", 100))
+    d = _daily(res_tv)
+    dsr = ST.deflated_sharpe(d, N, max(var_sr, 1.0 / max(len(d), 1)))
     ok = pos_frac >= q["min_wf_positive_frac"] and agg > 0 and dsr["dsr"] >= q["min_dsr"]
     reason = "" if ok else (f"WF positive folds {pos_frac:.0%} (need {q['min_wf_positive_frac']:.0%}), "
                             f"aggregate OOS {agg:.2f}, DSR {dsr['dsr']:.3f} (need {q['min_dsr']}) with {N} trials")
@@ -141,8 +150,16 @@ def stage5(ctx, st, p, q):
         return False, {"reason": "holdout already used for this strategy; re-evaluation forbidden"}
     _, tv = run_window(ctx, st.family, p, "trainvalid")
     _, m = run_window(ctx, st.family, p, "holdout")
-    ok = m.get("n_trades", 0) >= 5 and m.get("net_profit", 0) > 0 and (m.get("profit_factor") or 0) >= 1.05
+    if m.get("n_trades", 0) < q.get("min_holdout_trades", 5):
+        # not enough unseen data yet: DEFER (no verdict, holdout not consumed). Only the trade
+        # count is inspected; P&L is not used. The holdout grows as new data arrives.
+        return None, {"reason": f"deferred: {m.get('n_trades', 0)} holdout trades so far"}
+    with session() as s:
+        uses = s.scalar(select(func.count()).select_from(StageReport).join(Strategy, Strategy.id == StageReport.strategy_id)
+                        .where(StageReport.stage == 5, Strategy.portfolio == ctx.portfolio))
+    ok = m.get("net_profit", 0) > 0 and (m.get("profit_factor") or 0) >= 1.1
     return ok, {"holdout": m, "trainvalid_sr": tv.get("sr_daily"), "holdout_sr": m.get("sr_daily"),
+                "holdout_prior_uses_in_portfolio": uses,
                 "reason": "" if ok else f"holdout trades={m.get('n_trades', 0)} net={m.get('net_profit', 0):.2f} pf={m.get('profit_factor', 0)}"}
 
 
@@ -159,11 +176,12 @@ def stage7(ctx, st, p, q):
     t = res.trades_df()
     if t.empty:
         return False, {"reason": "no trades"}
+    t = t[t["regime"] != "unknown"]
     by = t.groupby("regime")["net_pnl"].agg(["sum", "count"]).reset_index()
     pos = by[(by["sum"] > 0) & (by["count"] >= 5)]
     total = t["net_pnl"].sum()
     conc = float(by["sum"].max() / total) if total > 0 else 9.9
-    ok = len(pos) >= q["min_regimes_positive"] and conc <= 1.5
+    ok = len(pos) >= q["min_regimes_positive"] and conc <= 1.25
     return ok, {"by_regime": by.to_dict("records"), "positive_regimes": len(pos), "concentration": conc,
                 "reason": "" if ok else f"profitable in {len(pos)} regimes (need {q['min_regimes_positive']}), concentration {conc:.2f}"}
 
@@ -178,7 +196,7 @@ def stage8(ctx, st, p, q):
     bs = ST.block_bootstrap_sharpe(_daily(res))
     ok = mc.get("p_loss", 1) <= 0.2 and mc.get("p_survival_50dd", 0) >= 0.99 and bs.get("lo95", 0) > 0 \
         and mc.get("p_dd_breach", 1) <= 0.5
-    return ok, {"monte_carlo": mc, "bootstrap_sharpe": bs,
+    return ok, {"monte_carlo": mc, "bootstrap_sharpe": bs, "expectancy_r_1x": m.get("expectancy_r"),
                 "reason": "" if ok else f"MC p_loss {mc.get('p_loss')}, p_dd_breach {mc.get('p_dd_breach')}, bootstrap SR lo95 {bs.get('lo95')}"}
 
 
@@ -213,6 +231,9 @@ def advance(strategy_id: int, log=print) -> int:
             ok, det = STAGES[k](ctx, st, p, q)
         except Exception as e:   # a crashing validator never passes a strategy
             ok, det = False, {"reason": f"validator error: {e!r}"}
+        if ok is None:            # deferred (e.g. holdout not yet long enough): retry next cycle
+            log(f"[validate] strategy {strategy_id} stage {k} {STAGE_NAMES[k]}: DEFERRED {det.get('reason', '')}")
+            return k - 1
         _report(strategy_id, k, ok, det)
         log(f"[validate] strategy {strategy_id} stage {k} {STAGE_NAMES[k]}: {'PASS' if ok else 'FAIL'} {det.get('reason', '')}")
         if not ok:

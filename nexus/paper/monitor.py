@@ -9,11 +9,10 @@ from ..validation.pipeline import _report
 
 def _backtest_expectancy(sid: int) -> tuple[float | None, float | None]:
     with session() as s:
-        rep = s.scalars(select(StageReport).where(StageReport.strategy_id == sid, StageReport.stage == 6)).first()
+        rep = s.scalars(select(StageReport).where(StageReport.strategy_id == sid, StageReport.stage == 8)).first()
     if not rep:
         return None, None
-    m = json.loads(rep.details).get("metrics", {})
-    return m.get("expectancy_r"), m.get("n_trades")
+    return json.loads(rep.details).get("expectancy_r_1x"), None
 
 
 def evaluate_paper(log=print) -> dict:
@@ -43,7 +42,7 @@ def evaluate_paper(log=print) -> dict:
         elif st.status == "paper" and not _has_stage(st.id, 11) and days is not None and days >= q["paper_min_days"] and len(rs) >= q["paper_min_trades"]:
             bt_r, _ = _backtest_expectancy(st.id)
             se = (np.std(rs, ddof=1) / math.sqrt(len(rs))) if len(rs) > 1 else 1.0
-            ok = bt_r is not None and np.mean(rs) >= bt_r - 2 * se and np.mean(rs) > -0.1
+            ok = bt_r is not None and np.mean(rs) >= bt_r - 2 * se and np.mean(rs) > 0
             _report(st.id, 11, ok, {**info, "backtest_expectancy_r": bt_r, "se": se,
                                     "reason": "" if ok else f"paper avg R {np.mean(rs):.3f} inconsistent with backtest {bt_r}"})
             if ok:
