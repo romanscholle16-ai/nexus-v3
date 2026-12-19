@@ -9,6 +9,8 @@ STOP_FILE = VAR / "STOP"
 
 
 def _spawn(name: str, args: list[str]) -> subprocess.Popen:
+    from .logrotate import rotate
+    rotate(LOG_DIR / f"{name}.out.log")
     out = open(LOG_DIR / f"{name}.out.log", "ab")
     kw = {}
     if os.name == "nt":
@@ -19,6 +21,8 @@ def _spawn(name: str, args: list[str]) -> subprocess.Popen:
 
 
 def _log(msg):
+    from .logrotate import rotate
+    rotate(LOG_DIR / "supervisor.log")
     with open(LOG_DIR / "supervisor.log", "a") as f:
         f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + msg + "\n")
 

@@ -20,7 +20,8 @@ def check() -> dict:
             for inst in st["markets"][pf]:
                 for tf in st["timeframes"]:
                     ds = s.scalars(select(Dataset).where(Dataset.kind == "clean", Dataset.instrument == inst,
-                                                         Dataset.resolution == tf, Dataset.data_type == "ohlcv")
+                                                         Dataset.resolution == tf, Dataset.data_type == "ohlcv",
+                                                         Dataset.validation_status != "archived")
                                    .order_by(Dataset.version.desc())).first()
                     if ds is None:
                         items.append({"instrument": inst, "timeframe": tf, "status": "MISSING",
@@ -33,7 +34,7 @@ def check() -> dict:
                         status = "REJECTED"
                     elif age is not None and age > _max_age(tf, pf):
                         status = "STALE"
-                    elif ds.validation_status not in ("pass", "archived"):
+                    elif ds.validation_status != "pass":
                         status = "WARN"
                     items.append({"instrument": inst, "timeframe": tf, "status": status, "dataset_id": ds.id,
                                   "version": ds.version, "rows": ds.rows, "source": ds.source,

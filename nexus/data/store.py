@@ -131,7 +131,7 @@ def _raw_rows(source, instrument, data_type, tf):
     with session() as s:
         q = select(Dataset).where(Dataset.kind == "raw", Dataset.source == source,
                                   Dataset.instrument == instrument, Dataset.data_type.in_(data_type),
-                                  Dataset.resolution == tf).order_by(Dataset.id)
+                                  Dataset.resolution == tf, Dataset.validation_status != "archived").order_by(Dataset.id)
         return list(s.scalars(q))
 
 
@@ -171,8 +171,8 @@ def build_clean(instrument: str, tf: str, portfolio: str) -> Dataset | None:
         last = s.scalars(select(Dataset).where(Dataset.kind == "clean", Dataset.instrument == instrument,
                                                Dataset.resolution == tf, Dataset.data_type == "ohlcv")
                          .order_by(Dataset.version.desc())).first()
-        if last and last.sha256 == digest:
-            return last
+        if last and last.sha256 == digest and last.validation_status != "archived":
+            return last          # identical content already materialised locally
         ver = (last.version + 1) if last else 1
         path = CLEAN_DIR / instrument / f"{tf}_v{ver}.parquet"
         path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(blob)
@@ -197,8 +197,8 @@ def build_funding(symbol: str) -> Dataset | None:
     with session() as s:
         last = s.scalars(select(Dataset).where(Dataset.kind == "clean", Dataset.instrument == symbol,
                                                Dataset.data_type == "funding").order_by(Dataset.version.desc())).first()
-        if last and last.sha256 == digest:
-            return last
+        if last and last.sha256 == digest and last.validation_status != "archived":
+            return last          # identical content already materialised locally
         ver = (last.version + 1) if last else 1
         path = CLEAN_DIR / symbol / f"funding_v{ver}.parquet"
         path.parent.mkdir(parents=True, exist_ok=True); df.to_parquet(path)
@@ -213,7 +213,9 @@ def build_funding(symbol: str) -> Dataset | None:
 
 def latest_clean(instrument: str, tf: str, data_type: str = "ohlcv") -> Dataset | None:
     with session() as s:
-        q = select(Dataset).where(Dataset.kind == "clean", Dataset.instrument == instrument, Dataset.data_type == data_type)
+        # archived records (imported research history) are provenance only: their files are not local
+        q = select(Dataset).where(Dataset.kind == "clean", Dataset.instrument == instrument, Dataset.data_type == data_type,
+                                  Dataset.validation_status != "archived")
         if data_type == "ohlcv":
             q = q.where(Dataset.resolution == tf)
         return s.scalars(q.order_by(Dataset.version.desc())).first()

@@ -5,3 +5,14 @@ __pycache__/
 frontend/node_modules/
 frontend/tests/screens/
 .pytest_cache/
+
+# never commit secrets or private runtime data
+.env
+.env.*
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.pem
+*.key
+secrets*
