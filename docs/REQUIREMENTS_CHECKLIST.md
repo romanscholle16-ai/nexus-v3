@@ -30,7 +30,7 @@ A row is class 1 only if an automated test exercises the behaviour, or the behav
 | FastAPI backend bound to 127.0.0.1:8765 | 1 | `test_lifecycle`; CHECK_NEXUS against the live instance |
 | React + TypeScript dashboard | 1 | `npm run build`; Playwright smoke test of all 16 tabs (`frontend/tests/smoke.cjs`) |
 | Database (SQLite WAL; PostgreSQL via `NEXUS_DATABASE_URL`) | 1 for SQLite, 2 for PostgreSQL | persistence tests. PostgreSQL has not been tested. |
-| Custom event-driven backtester | 1 | `test_engine*`, `test_review_regressions`, independent verification (`docs/INDEPENDENT_VERIFICATION.md`) |
+| Custom event-driven backtester | 1 | `test_engine*`, `test_review_regressions`; independent verification, 72 checks against a separate implementation (`docs/INDEPENDENT_VERIFICATION.md`). One bug was found and fixed. |
 | Runs without Claude or any AI service after deployment | 1 | No AI or Anthropic import or network call exists in `nexus/` (code search). The services are deterministic Python. |
 | Windows-compatible app with .bat commands | 2 | The scripts and the CRLF line endings were written for Windows, and the Linux equivalents pass `test_lifecycle`. They have not been run on Windows (see Installation). |
 | Development subagents in `.claude/agents` (Opus, Sonnet, Haiku roles) | 1 | 11 role files. This session used a Sonnet dashboard agent and an Opus verification agent. |
@@ -56,7 +56,7 @@ A row is class 1 only if an automated test exercises the behaviour, or the behav
 | Evolution / optimisation (train-only fitness) | 2 | Ran in production (strategies 8–11 were its children). There is no unit test of GA mechanics. |
 | Market analysis / regime detection | 2 | Ran live (13 regimes stored). Only causality is tested (`test_indicators_causal`). |
 | Experiment registry, nothing deleted, graveyard with reasons | 1 | Archive export/import; `test_unverified_specs_block_final_qualification`; the dashboard graveyard |
-| Preserve the 70 experiments | 1 | `research_archive/cloud_session_2026-12-19` (70 experiments, 70 graveyard entries, 28 stage reports). REPRODUCIBILITY.json shows all 70 reproduced bit-identically on engine v2. `nexus.cli init` imports them into a fresh install (run twice, idempotent). |
+| Preserve the 70 experiments | 1 | `research_archive/cloud_session_2026-12-19` (70 experiments, 70 graveyard entries, 28 stage reports). All 70 reproduced bit-identically on engine v2 (REPRODUCIBILITY.json). After the verification fixes, 75 of 75 reproduced, including 5 new experiments (REPRODUCIBILITY_engine_v3.json). `nexus.cli init` imports them into a fresh install (run twice, idempotent). |
 
 ## Validation and anti-overfitting
 
@@ -81,7 +81,7 @@ A row is class 1 only if an automated test exercises the behaviour, or the behav
 | Funding at the actual settlement times with historical rates | 1 | `test_funding_charged_on_actual_rates`, `test_funding_at_exit_bar_open_is_charged` (rates come from proxy venues) |
 | CFD overnight financing, Wednesday triple | 1 for the mechanics, 5 for the rate | `test_financing_*`. The product rate is unavailable. |
 | Tokenized rollover (16:00 UTC, opening price × lots × rate × days) | 1 for the mechanics, 5 for applicability to the indices | `test_rollover_formula_and_engine`, `test_crypto_has_no_rollover` |
-| Liquidation price, tiered maintenance margin, separate liquidation fee | 1 | `test_liquidation_*`, `test_tiered_mmr_selects_tier` (the tiers themselves are unverified) |
+| Liquidation price, tiered maintenance margin, separate liquidation fee (forced liquidation when a bar opens beyond the liquidation price) | 1 | `test_liquidation_*`, `test_gap_beyond_liquidation_is_forced_liquidation_with_fee`, `test_tiered_mmr_selects_tier`. The 1.2% crypto fee is VERIFIED; the margin tiers are unverified. |
 | Trailing stops, limit non-fills, partial fills, scale-out, maximum order size | 1 | `test_engine_features` (12) |
 | Simulated fills labelled as simulated | 1 | `PaperOrder.simulated=True`; dashboard labels every fill SIMULATED |
 | Real BTCC fills and latency | 5 | Not possible without live access. Live trading is disabled by design. |

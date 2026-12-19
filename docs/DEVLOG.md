@@ -79,3 +79,79 @@ Research tables created before the fixes (3 strategies) were archived to `var/ba
   * (c) a real-time index bid/ask source
   * (d) residual statistical items listed above
   * (e) the UI shows PF=1e9 when there are no losing trades (JSON infinity sentinel)
+
+## 2026-12-19: session 2 (finish, verify, install, launch)
+
+### Implemented
+* **Engine v2**:
+  * limit entries: fill only on a trade-through, maker fee
+  * volume-participation partial fills
+  * scale-out, then a break-even stop
+  * trailing stops
+  * `max_qty`
+  * tiered maintenance margin
+  * separate liquidation fee
+  * tokenized rollover
+  * cost stress on funding, financing and rollover
+* **Spec registry v2/v3**:
+  * per-field status and source, a 90-day staleness check
+  * manual verification API: append-only versions, an official btcc.com URL and a quote are mandatory
+  * v3 records official BTCC text for funding, the liquidation fee and crypto rollover
+* **Risk**:
+  * portfolio gate: at most 3 positions, 1 per instrument, 1% per-instrument risk, 1% per correlated cluster
+  * allocation multiplier clipped to [0.25, 1]; it never raises risk
+  * risk settings can only be tightened through the API
+  * manual resume after suspension with typed confirmation
+* **Services** (`nexus/services/`):
+  * persistent task queue: priority, dedup, retries with exponential backoff, dead tasks kept, crash recovery
+  * research coordinator: graveyard evidence, regime fit, coverage, per-family diversification
+  * market regimes
+  * data quality and source health
+  * BTCC spec monitor
+  * independent verification
+  * inverse-volatility allocation
+  * health snapshots
+  * resource-aware deferral
+* **Ops**:
+  * backups with a sha256 manifest and `PRAGMA integrity_check`; RESTORE verifies before touching anything; `verify-backup`
+  * size-based log rotation
+  * full CHECK_NEXUS output
+  * `nexus.cli init`, which imports the research archive
+  * installer that needs no administrator rights (finds `py -3`/`python`, runs init and the tests, optional per-user Startup entry)
+  * CRLF enforced for .bat files
+  * soak script
+* **API**: `/api/system`, `/api/agents`, `/api/data/health`, `/api/regimes`, `/api/research/plan`, `/api/risk`, `/api/paper/{p}/resume`, `/api/specs/admin`, `/api/specs/{sym}/verify`.
+* **Dashboard**: 16 sections (Sonnet dashboard agent). The Playwright smoke test covers all 16.
+* **Research archive**:
+  * `research_archive/cloud_session_2026-12-19/` holds the 70 experiments, graveyard, stage reports, split plans and dataset provenance.
+  * Reproducibility: 70/70 on engine v2. After the verification fixes, 75/75 (70 archived + 5 new), with rebuilt US500 1h datasets re-run on their original immutable versions.
+
+### Independent financial verification (Opus agent)
+* Result: 72 checks against an independent implementation, documented in `docs/INDEPENDENT_VERIFICATION.md`.
+* One bug, fixed: a float remainder turned a legal scale-out into a full take-profit.
+* Liquidation modelling corrected. A bar that opens beyond the liquidation price is now a forced liquidation at the open with the liquidation fee. Before, it was a plain stop and the fee was never charged.
+* Sizing now uses the tiered MMR.
+
+### Defects found and fixed during operation
+* API connection-pool exhaustion (QueuePool timeouts) under dashboard polling.
+  * Cause: slow cached endpoints were recomputed by every concurrent request, and a data-health endpoint wrote to the DB while the worker held the SQLite write lock (30 s busy timeout).
+  * Fixes: single-flight cache, read-only data-health endpoint, larger pool with pre-ping.
+* Source-health tracking wrote to the DB from inside open write transactions, so it waited on its own lock. It is now buffered in memory and flushed outside transactions. Regression test added.
+* The coordinator put every experiment of a cycle into the top-ranked family. Now at most ceil(n/3) per family and 2 per family x instrument.
+
+### BTCC
+* Earlier, every automated request returned 403. Later in the session, requests with the plain client user agent returned the real pages (requests with a browser user agent still get a Cloudflare challenge).
+* Verified from en-CA official text:
+  * funding schedule and formula
+  * 1.2% liquidation fee for BTC/ETH/SOL USDT futures
+  * no rollover on crypto futures
+* Still unverified:
+  * fees: the fee table is rendered by JavaScript
+  * contract size, tick, minimum quantity, leverage, margin tiers, trading hours: shown only in the trading UI
+  * the index product type
+* Stage 12 therefore remains blocked.
+
+### Windows installation: BLOCKED
+* The build ran in a cloud container.
+* The user's PC (DESKTOP-AF75TLQ) appears in the Remote Control list, but none of its folders is offered to cloud sessions. Likely causes: the Windows Claude app needs an update, or cloud sessions are not allowed to run commands on that PC.
+* The install must be run on the PC: `git clone` the repository, then `INSTALL_NEXUS.bat`. The alternative is a Claude Code session started locally on that PC.

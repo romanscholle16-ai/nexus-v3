@@ -106,7 +106,7 @@ export function Specs() {
             <>
               <div className="banner bad" data-testid="spec-blocked">
                 <b>Qualification is BLOCKED</b> (final stage 12 and promotion) for any instrument whose critical fields are not VERIFIED against official BTCC sources.
-                {blocked.length > 0 ? ` Currently blocked: ${blocked.join(', ')}.` : ' All instruments are fully verified.'} BTCC pages returned HTTP 403 to automated access, so NEXUS cannot fetch or verify them itself - a human must copy the exact text from the official page below.
+                {blocked.length > 0 ? ` Currently blocked: ${blocked.join(', ')}.` : ' All instruments are fully verified.'} Fields marked VERIFIED cite the exact text of an official BTCC page. The rest (fees, contract size, tick, minimum quantity, leverage, margin tiers, trading hours) are shown only by BTCC's JavaScript fee table or the logged-in trading interface, so a person must copy the exact text from the official page into the form below.
               </div>
               <div className="note" style={{ marginBottom: 8 }}>
                 Last monitor check: {dt(d.last_monitor_check?.ts)}; BTCC source reachable: {(d.last_monitor_check?.sources_reachable ?? []).map((x: boolean) => (x ? 'yes' : 'no')).join(' / ') || '—'}. {d.workflow}
