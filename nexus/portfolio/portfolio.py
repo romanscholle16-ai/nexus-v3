@@ -27,7 +27,7 @@ def _strategy_trades(st: Strategy):
     return t, daily
 
 
-def replay(trades: pd.DataFrame, capital: float, limits: dict) -> dict:
+def replay(trades: pd.DataFrame, capital: float, limits: dict, corr: dict | None = None) -> dict:
     """Event replay of entry/exit through a single account with account-wide risk limits."""
     if trades.empty:
         return {"equity": pd.Series(dtype=float), "accepted": 0, "skipped": {}}
@@ -52,9 +52,15 @@ def replay(trades: pd.DataFrame, capital: float, limits: dict) -> dict:
                 skipped["daily_loss"] += 1; continue
             if (week_start - eq) / week_start >= limits["max_weekly_loss"]:
                 skipped["weekly_loss"] += 1; continue
-            risk = eq * limits["max_trade_risk"]
-            if sum(open_.values()) + risk > eq * limits["max_open_risk"] + 1e-12:
-                skipped["open_risk"] += 1; continue
+            risk = eq * limits["max_trade_risk"] * float(t.get("risk_mult", 1.0) if hasattr(t, "get") else 1.0)
+            from ..risk.risk import portfolio_gate
+            opens = [{"instrument": trades.loc[j].get("instrument", f"x{j}"), "side": int(trades.loc[j].get("side", 1)),
+                      "risk": r_} for j, r_ in open_.items()]
+            why = portfolio_gate(opens, {"instrument": t.get("instrument", f"x{i}"), "side": int(t.get("side", 1)), "risk": risk},
+                                 eq, {**limits, "max_positions": limits.get("max_positions", 10 ** 6)}, corr)
+            if why:
+                key = "open_risk" if "open risk" in why else ("concentration" if ("cluster" in why or "concentration" in why or "already" in why) else "max_positions")
+                skipped[key] = skipped.get(key, 0) + 1; continue
             open_[i] = risk
         elif i in open_:
             risk = open_.pop(i)

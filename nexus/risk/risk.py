@@ -54,3 +54,45 @@ def limit_breaches(equity: float, peak: float, day_start: float, week_start: flo
     if peak > 0 and (peak - equity) / peak >= limits["max_drawdown_suspend"]:
         out.append(f"drawdown suspension {limits['max_drawdown_suspend']:.1%}")
     return out
+
+
+def portfolio_gate(open_positions: list[dict], cand: dict, equity: float, limits: dict,
+                   corr: dict | None = None) -> str:
+    """Account-level admission check for a new position. Returns '' if allowed, else the reason.
+    open_positions / cand: {"instrument", "side", "risk"} (risk in account currency)."""
+    if len(open_positions) >= limits.get("max_positions", 3):
+        return f"max simultaneous positions ({limits.get('max_positions', 3)}) reached"
+    same = [p for p in open_positions if p["instrument"] == cand["instrument"]]
+    if len(same) >= limits.get("max_positions_per_instrument", 1):
+        return f"already {len(same)} position(s) in {cand['instrument']}"
+    inst_risk = sum(p["risk"] for p in same) + cand["risk"]
+    if inst_risk > equity * limits.get("max_instrument_risk", 0.01) + 1e-9:
+        return f"instrument concentration: {inst_risk:.2f} > {limits.get('max_instrument_risk', 0.01):.1%} of equity"
+    total = sum(p["risk"] for p in open_positions) + cand["risk"]
+    if total > equity * limits["max_open_risk"] + 1e-9:
+        return f"combined open risk {total:.2f} > {limits['max_open_risk']:.1%} of equity"
+    # correlated cluster: same-direction exposure in highly correlated instruments counts together
+    thr = limits.get("correlation_threshold", 0.7)
+    corr = corr or {}
+    def rho(a, b):
+        if a == b:
+            return 1.0
+        return (corr.get(a, {}) or {}).get(b, 1.0 if _same_asset_class(a, b) else 0.0)   # unknown -> conservative
+    cluster = cand["risk"] + sum(p["risk"] for p in open_positions
+                                 if p["side"] == cand["side"] and rho(p["instrument"], cand["instrument"]) >= thr)
+    if cluster > equity * limits.get("max_cluster_risk", 0.01) + 1e-9:
+        return f"correlated cluster risk {cluster:.2f} > {limits.get('max_cluster_risk', 0.01):.1%} of equity"
+    return ""
+
+
+def _same_asset_class(a: str, b: str) -> bool:
+    crypto = {"BTCUSDT", "ETHUSDT", "SOLUSDT"}
+    return (a in crypto) == (b in crypto)
+
+
+def risk_multiplier(allocation_weight: float | None, n_strategies: int) -> float:
+    """Risk-adjusted allocation: strategy risk = max_trade_risk x multiplier, multiplier in [0.25, 1].
+    Never above 1: allocation can only REDUCE risk below the configured per-trade limit."""
+    if not allocation_weight or n_strategies <= 0:
+        return 1.0
+    return float(min(1.0, max(0.25, allocation_weight * n_strategies)))

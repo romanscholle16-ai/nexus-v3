@@ -21,7 +21,11 @@ def reproduce_all(out: str | None = None, log=print) -> dict:
         same_ds = orig is not None and orig.sha256 == ctx.dataset_sha
         start, end = e.train_start, e.train_end
         import pandas as pd
-        _, m = run_window(ctx, e.family, json.loads(e.params), start=pd.Timestamp(start), end=pd.Timestamp(end))
+        import dataclasses
+        from ..specs.specs import get_spec
+        sv = json.loads(e.execution_assumptions or "{}").get("spec_version")
+        rctx = dataclasses.replace(ctx, spec=get_spec(e.instrument, sv)) if sv else ctx   # pin recorded spec version
+        _, m = run_window(rctx, e.family, json.loads(e.params), start=pd.Timestamp(start), end=pd.Timestamp(end))
         old = json.loads(e.metrics)
         ok = m.get("n_trades") == old.get("n_trades") and abs((m.get("net_profit") or 0) - (old.get("net_profit") or 0)) < 1e-6
         res = "reproduced" if ok else ("dataset_changed" if not same_ds else "mismatch")

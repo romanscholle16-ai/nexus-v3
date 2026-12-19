@@ -21,7 +21,7 @@ from ..features.indicators import regime, realized_vol
 from ..strategies.families import signals
 from ..specs.specs import get_spec
 from ..backtest.costs import CostModel, funding_payment
-from ..risk.risk import size_position, limit_breaches
+from ..risk.risk import size_position, limit_breaches, portfolio_gate, risk_multiplier
 
 assert not LIVE_TRADING_ENABLED, "live trading is not supported"
 _bars: dict = {}       # (symbol, tf) -> DataFrame cache of confirmed candles
@@ -213,8 +213,17 @@ def tick(log=print) -> dict:
                 if acc.suspended or breaches:
                     reason = f"risk limits: {breaches or acc.suspend_reason}"
                 sz = None
+                alloc = json.loads(stg.summary or "{}").get("allocation_weight")
+                n_live = len(strats)
+                trade_risk = st["risk"]["max_trade_risk"] * risk_multiplier(alloc, n_live)
                 if not reason:
-                    sz = size_position(eq, st["risk"]["max_trade_risk"], ref, stop_dist, want, spec, cm, 10.0,
+                    opens = [{"instrument": x.instrument, "side": x.side, "risk": x.risk_amount}
+                             for x in s.scalars(select(PaperPosition).where(PaperPosition.portfolio == stg.portfolio,
+                                                                            PaperPosition.is_open == True))]
+                    reason = portfolio_gate(opens, {"instrument": stg.instrument, "side": want, "risk": eq * trade_risk},
+                                            eq, st["risk"], _correlations())
+                if not reason:
+                    sz = size_position(eq, trade_risk, ref, stop_dist, want, spec, cm, 10.0,
                                        st["risk"]["max_margin_utilization"], open_risk, st["risk"]["max_open_risk"], margin)
                     if not sz.ok:
                         reason = sz.reason
@@ -260,6 +269,25 @@ def tick(log=print) -> dict:
                 audit("paper", "portfolio_suspended", {"portfolio": acc.portfolio, "equity": eq})
             s.add(EquitySnapshot(portfolio=acc.portfolio, equity=eq, cash=acc.cash, open_risk=open_risk, margin_used=margin))
     return events
+
+
+_corr_cache = {"t": 0.0, "v": None}
+
+
+def _correlations() -> dict:
+    """90-day daily return correlation of crypto markets from live candles (refreshed hourly)."""
+    if _corr_cache["v"] is not None and time.time() - _corr_cache["t"] < 3600:
+        return _corr_cache["v"]
+    try:
+        st = get_settings(); rets = {}
+        for sym in st["markets"]["crypto"]:
+            rets[sym] = live_bars(sym, "1d")["close"].pct_change().iloc[-90:]
+        c = pd.DataFrame(rets).dropna().corr()
+        v = {k: dict(row) for k, row in c.to_dict().items()}
+    except Exception:
+        v = {}
+    _corr_cache.update(t=time.time(), v=v)
+    return v
 
 
 def _period_start(s, pf: str, period: str, default: float) -> float:

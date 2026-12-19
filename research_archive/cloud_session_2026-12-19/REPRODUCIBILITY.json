@@ -1,0 +1,1130 @@
+{
+ "summary": {
+  "reproduced": 70,
+  "mismatch": 0,
+  "dataset_changed": 0,
+  "no_data": 0
+ },
+ "experiments": [
+  {
+   "id": 1,
+   "family": "donchian_breakout",
+   "instrument": "SOLUSDT",
+   "tf": "4h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 15,
+    "net_profit": 44.13166281566828
+   },
+   "rerun": {
+    "n_trades": 15,
+    "net_profit": 44.13166281566828
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 2,
+   "family": "donchian_breakout",
+   "instrument": "BTCUSDT",
+   "tf": "4h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 21,
+    "net_profit": 62.57666076820664
+   },
+   "rerun": {
+    "n_trades": 21,
+    "net_profit": 62.57666076820664
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 3,
+   "family": "mtf_pullback",
+   "instrument": "US500",
+   "tf": "5m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 24,
+    "net_profit": -10.664224548513232
+   },
+   "rerun": {
+    "n_trades": 24,
+    "net_profit": -10.664224548513232
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 4,
+   "family": "ts_momentum",
+   "instrument": "NAS100",
+   "tf": "1d",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 1,
+    "net_profit": 1.941753235727191
+   },
+   "rerun": {
+    "n_trades": 1,
+    "net_profit": 1.941753235727191
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 5,
+   "family": "donchian_breakout",
+   "instrument": "BTCUSDT",
+   "tf": "1d",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 1,
+    "net_profit": -1.039257054371717
+   },
+   "rerun": {
+    "n_trades": 1,
+    "net_profit": -1.039257054371717
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 6,
+   "family": "rsi_pullback",
+   "instrument": "ETHUSDT",
+   "tf": "5m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 67,
+    "net_profit": -15.22267387561675
+   },
+   "rerun": {
+    "n_trades": 67,
+    "net_profit": -15.22267387561675
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 7,
+   "family": "ema_trend",
+   "instrument": "ETHUSDT",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 177,
+    "net_profit": -13.97467309407648
+   },
+   "rerun": {
+    "n_trades": 177,
+    "net_profit": -13.97467309407648
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 8,
+   "family": "ts_momentum",
+   "instrument": "BTCUSDT",
+   "tf": "1d",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 2,
+    "net_profit": 2.1962773793846964
+   },
+   "rerun": {
+    "n_trades": 2,
+    "net_profit": 2.1962773793846964
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 9,
+   "family": "zscore_reversion",
+   "instrument": "BTCUSDT",
+   "tf": "30m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 477,
+    "net_profit": -78.5369807165055
+   },
+   "rerun": {
+    "n_trades": 477,
+    "net_profit": -78.5369807165055
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 10,
+   "family": "bollinger_reversion",
+   "instrument": "ETHUSDT",
+   "tf": "30m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 321,
+    "net_profit": -77.1036696580274
+   },
+   "rerun": {
+    "n_trades": 321,
+    "net_profit": -77.1036696580274
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 11,
+   "family": "volume_breakout",
+   "instrument": "NAS100",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "rerun": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 12,
+   "family": "volume_breakout",
+   "instrument": "ETHUSDT",
+   "tf": "12h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 14,
+    "net_profit": -1.1279716192106548
+   },
+   "rerun": {
+    "n_trades": 14,
+    "net_profit": -1.1279716192106548
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 13,
+   "family": "squeeze_breakout",
+   "instrument": "ETHUSDT",
+   "tf": "12h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 22,
+    "net_profit": 12.706243762306201
+   },
+   "rerun": {
+    "n_trades": 22,
+    "net_profit": 12.706243762306201
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 14,
+   "family": "mtf_pullback",
+   "instrument": "BTCUSDT",
+   "tf": "15m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 317,
+    "net_profit": -45.44830155934241
+   },
+   "rerun": {
+    "n_trades": 317,
+    "net_profit": -45.44830155934241
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 15,
+   "family": "squeeze_breakout",
+   "instrument": "US500",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 62,
+    "net_profit": -18.588035431467915
+   },
+   "rerun": {
+    "n_trades": 62,
+    "net_profit": -18.588035431467915
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 16,
+   "family": "rsi_pullback",
+   "instrument": "NAS100",
+   "tf": "5m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "rerun": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 17,
+   "family": "opening_range",
+   "instrument": "BTCUSDT",
+   "tf": "1m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 212,
+    "net_profit": -157.19464999636108
+   },
+   "rerun": {
+    "n_trades": 212,
+    "net_profit": -157.19464999636108
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 18,
+   "family": "ema_trend",
+   "instrument": "US500",
+   "tf": "1d",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 2,
+    "net_profit": -4.901872239329947
+   },
+   "rerun": {
+    "n_trades": 2,
+    "net_profit": -4.901872239329947
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 19,
+   "family": "donchian_breakout",
+   "instrument": "SOLUSDT",
+   "tf": "12h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "rerun": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 20,
+   "family": "squeeze_breakout",
+   "instrument": "SOLUSDT",
+   "tf": "15m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 256,
+    "net_profit": -46.231847668675584
+   },
+   "rerun": {
+    "n_trades": 256,
+    "net_profit": -46.231847668675584
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 21,
+   "family": "donchian_breakout",
+   "instrument": "NAS100",
+   "tf": "1d",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "rerun": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 22,
+   "family": "zscore_reversion",
+   "instrument": "NAS100",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "rerun": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 23,
+   "family": "volume_breakout",
+   "instrument": "BTCUSDT",
+   "tf": "4h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 58,
+    "net_profit": 9.67828895325016
+   },
+   "rerun": {
+    "n_trades": 58,
+    "net_profit": 9.67828895325016
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 24,
+   "family": "mtf_pullback",
+   "instrument": "NAS100",
+   "tf": "5m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "rerun": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 25,
+   "family": "bollinger_reversion",
+   "instrument": "US500",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 56,
+    "net_profit": -17.773322694804023
+   },
+   "rerun": {
+    "n_trades": 56,
+    "net_profit": -17.773322694804023
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 26,
+   "family": "donchian_breakout",
+   "instrument": "BTCUSDT",
+   "tf": "30m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 249,
+    "net_profit": 17.188386332371294
+   },
+   "rerun": {
+    "n_trades": 249,
+    "net_profit": 17.188386332371294
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 27,
+   "family": "ts_momentum",
+   "instrument": "SOLUSDT",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 123,
+    "net_profit": 62.02027126766086
+   },
+   "rerun": {
+    "n_trades": 123,
+    "net_profit": 62.02027126766086
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 28,
+   "family": "bollinger_reversion",
+   "instrument": "NAS100",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "rerun": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 29,
+   "family": "volume_breakout",
+   "instrument": "BTCUSDT",
+   "tf": "12h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 31,
+    "net_profit": 1.9668781664986454
+   },
+   "rerun": {
+    "n_trades": 31,
+    "net_profit": 1.9668781664986454
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 30,
+   "family": "squeeze_breakout",
+   "instrument": "BTCUSDT",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 335,
+    "net_profit": -46.82126313038202
+   },
+   "rerun": {
+    "n_trades": 335,
+    "net_profit": -46.82126313038202
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 31,
+   "family": "mtf_pullback",
+   "instrument": "US500",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 12,
+    "net_profit": -3.306202558673874
+   },
+   "rerun": {
+    "n_trades": 12,
+    "net_profit": -3.306202558673874
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 32,
+   "family": "squeeze_breakout",
+   "instrument": "SOLUSDT",
+   "tf": "15m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 426,
+    "net_profit": -83.1959227094033
+   },
+   "rerun": {
+    "n_trades": 426,
+    "net_profit": -83.1959227094033
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 33,
+   "family": "volume_breakout",
+   "instrument": "NAS100",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "rerun": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 34,
+   "family": "ema_trend",
+   "instrument": "NAS100",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "rerun": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 35,
+   "family": "donchian_breakout",
+   "instrument": "NAS100",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "rerun": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 36,
+   "family": "mtf_pullback",
+   "instrument": "SOLUSDT",
+   "tf": "5m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 412,
+    "net_profit": -84.61627766408208
+   },
+   "rerun": {
+    "n_trades": 412,
+    "net_profit": -84.61627766408208
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 37,
+   "family": "rsi_pullback",
+   "instrument": "BTCUSDT",
+   "tf": "4h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 320,
+    "net_profit": -19.346961814562917
+   },
+   "rerun": {
+    "n_trades": 320,
+    "net_profit": -19.346961814562917
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 38,
+   "family": "rsi_pullback",
+   "instrument": "US500",
+   "tf": "5m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 29,
+    "net_profit": -9.020371190160972
+   },
+   "rerun": {
+    "n_trades": 29,
+    "net_profit": -9.020371190160972
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 39,
+   "family": "volume_breakout",
+   "instrument": "SOLUSDT",
+   "tf": "5m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 724,
+    "net_profit": -224.19589174411044
+   },
+   "rerun": {
+    "n_trades": 724,
+    "net_profit": -224.19589174411044
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 40,
+   "family": "volume_breakout",
+   "instrument": "SOLUSDT",
+   "tf": "12h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "rerun": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 41,
+   "family": "zscore_reversion",
+   "instrument": "ETHUSDT",
+   "tf": "15m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 1546,
+    "net_profit": -202.6755650877783
+   },
+   "rerun": {
+    "n_trades": 1546,
+    "net_profit": -202.6755650877783
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 42,
+   "family": "ts_momentum",
+   "instrument": "BTCUSDT",
+   "tf": "12h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "rerun": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 43,
+   "family": "donchian_breakout",
+   "instrument": "NAS100",
+   "tf": "1d",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "rerun": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 44,
+   "family": "ts_momentum",
+   "instrument": "ETHUSDT",
+   "tf": "1d",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 4,
+    "net_profit": 3.869646393184155
+   },
+   "rerun": {
+    "n_trades": 4,
+    "net_profit": 3.869646393184155
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 45,
+   "family": "ema_trend",
+   "instrument": "SOLUSDT",
+   "tf": "15m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 324,
+    "net_profit": 184.7510102920118
+   },
+   "rerun": {
+    "n_trades": 324,
+    "net_profit": 184.7510102920118
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 46,
+   "family": "bollinger_reversion",
+   "instrument": "SOLUSDT",
+   "tf": "5m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 737,
+    "net_profit": -143.58009042834416
+   },
+   "rerun": {
+    "n_trades": 737,
+    "net_profit": -143.58009042834416
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 47,
+   "family": "ts_momentum",
+   "instrument": "SOLUSDT",
+   "tf": "4h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 4,
+    "net_profit": -3.6462602080869146
+   },
+   "rerun": {
+    "n_trades": 4,
+    "net_profit": -3.6462602080869146
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 48,
+   "family": "ts_momentum",
+   "instrument": "NAS100",
+   "tf": "1d",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "rerun": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 49,
+   "family": "mtf_pullback",
+   "instrument": "SOLUSDT",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 77,
+    "net_profit": -9.306283355913763
+   },
+   "rerun": {
+    "n_trades": 77,
+    "net_profit": -9.306283355913763
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 50,
+   "family": "donchian_breakout",
+   "instrument": "SOLUSDT",
+   "tf": "30m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 9,
+    "net_profit": -3.8702722382578827
+   },
+   "rerun": {
+    "n_trades": 9,
+    "net_profit": -3.8702722382578827
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 51,
+   "family": "donchian_breakout",
+   "instrument": "ETHUSDT",
+   "tf": "15m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 1051,
+    "net_profit": -98.99197741997423
+   },
+   "rerun": {
+    "n_trades": 1051,
+    "net_profit": -98.99197741997423
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 52,
+   "family": "rsi_pullback",
+   "instrument": "SOLUSDT",
+   "tf": "15m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 10,
+    "net_profit": -2.9218951358448066
+   },
+   "rerun": {
+    "n_trades": 10,
+    "net_profit": -2.9218951358448066
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 53,
+   "family": "opening_range",
+   "instrument": "ETHUSDT",
+   "tf": "1m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 141,
+    "net_profit": -85.91172486442974
+   },
+   "rerun": {
+    "n_trades": 141,
+    "net_profit": -85.91172486442974
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 54,
+   "family": "ema_trend",
+   "instrument": "US500",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 6,
+    "net_profit": -0.771778022470528
+   },
+   "rerun": {
+    "n_trades": 6,
+    "net_profit": -0.771778022470528
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 55,
+   "family": "ema_trend",
+   "instrument": "ETHUSDT",
+   "tf": "30m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 500,
+    "net_profit": 9.941483567969385
+   },
+   "rerun": {
+    "n_trades": 500,
+    "net_profit": 9.941483567969385
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 56,
+   "family": "ema_trend",
+   "instrument": "NAS100",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "rerun": {
+    "n_trades": 0,
+    "net_profit": 0.0
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 57,
+   "family": "donchian_breakout",
+   "instrument": "BTCUSDT",
+   "tf": "15m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 791,
+    "net_profit": -104.56799173665675
+   },
+   "rerun": {
+    "n_trades": 791,
+    "net_profit": -104.56799173665675
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 58,
+   "family": "squeeze_breakout",
+   "instrument": "NAS100",
+   "tf": "5m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 8,
+    "net_profit": -3.0090345639214036
+   },
+   "rerun": {
+    "n_trades": 8,
+    "net_profit": -3.0090345639214036
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 59,
+   "family": "ema_trend",
+   "instrument": "SOLUSDT",
+   "tf": "4h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 15,
+    "net_profit": -9.627334359715803
+   },
+   "rerun": {
+    "n_trades": 15,
+    "net_profit": -9.627334359715803
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 60,
+   "family": "donchian_breakout",
+   "instrument": "ETHUSDT",
+   "tf": "30m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 243,
+    "net_profit": -2.274363293851536
+   },
+   "rerun": {
+    "n_trades": 243,
+    "net_profit": -2.274363293851536
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 61,
+   "family": "ts_momentum",
+   "instrument": "BTCUSDT",
+   "tf": "12h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 3,
+    "net_profit": 7.530843522165867
+   },
+   "rerun": {
+    "n_trades": 3,
+    "net_profit": 7.530843522165867
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 62,
+   "family": "ema_trend",
+   "instrument": "BTCUSDT",
+   "tf": "4h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 20,
+    "net_profit": 103.97982516617213
+   },
+   "rerun": {
+    "n_trades": 20,
+    "net_profit": 103.97982516617213
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 63,
+   "family": "volume_breakout",
+   "instrument": "US500",
+   "tf": "5m",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 17,
+    "net_profit": -3.676206030756873
+   },
+   "rerun": {
+    "n_trades": 17,
+    "net_profit": -3.676206030756873
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 64,
+   "family": "ts_momentum",
+   "instrument": "SOLUSDT",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 38,
+    "net_profit": 2.698304127514234
+   },
+   "rerun": {
+    "n_trades": 38,
+    "net_profit": 2.698304127514234
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 65,
+   "family": "ts_momentum",
+   "instrument": "US500",
+   "tf": "1h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 13,
+    "net_profit": -8.249016098332845
+   },
+   "rerun": {
+    "n_trades": 13,
+    "net_profit": -8.249016098332845
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 66,
+   "family": "ema_trend",
+   "instrument": "ETHUSDT",
+   "tf": "12h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 2,
+    "net_profit": 1.7479321028076242
+   },
+   "rerun": {
+    "n_trades": 2,
+    "net_profit": 1.7479321028076242
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 67,
+   "family": "donchian_breakout",
+   "instrument": "BTCUSDT",
+   "tf": "4h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 23,
+    "net_profit": 43.205773572424505
+   },
+   "rerun": {
+    "n_trades": 23,
+    "net_profit": 43.205773572424505
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 68,
+   "family": "donchian_breakout",
+   "instrument": "BTCUSDT",
+   "tf": "4h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 17,
+    "net_profit": 61.44954709201613
+   },
+   "rerun": {
+    "n_trades": 17,
+    "net_profit": 61.44954709201613
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 69,
+   "family": "donchian_breakout",
+   "instrument": "BTCUSDT",
+   "tf": "4h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 24,
+    "net_profit": 37.32319412714463
+   },
+   "rerun": {
+    "n_trades": 24,
+    "net_profit": 37.32319412714463
+   },
+   "same_dataset_hash": true
+  },
+  {
+   "id": 70,
+   "family": "donchian_breakout",
+   "instrument": "BTCUSDT",
+   "tf": "4h",
+   "result": "reproduced",
+   "stored": {
+    "n_trades": 28,
+    "net_profit": 61.59695363589566
+   },
+   "rerun": {
+    "n_trades": 28,
+    "net_profit": 61.59695363589566
+   },
+   "same_dataset_hash": true
+  }
+ ]
+}

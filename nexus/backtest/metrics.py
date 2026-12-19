@@ -22,7 +22,7 @@ def drawdown_stats(eq: pd.Series) -> dict:
 
 
 def compute_metrics(eq: pd.Series, trades: pd.DataFrame, start_capital: float, periods_per_year: float = 365,
-                    margin_used: pd.Series | None = None) -> dict:
+                    margin_used: pd.Series | None = None, exposure: float | None = None) -> dict:
     m: dict = {"start_equity": start_capital}
     if eq.empty:
         return m | {"n_trades": 0}
@@ -64,8 +64,23 @@ def compute_metrics(eq: pd.Series, trades: pd.DataFrame, start_capital: float, p
         m["avg_winner"] = float(wins.mean()) if len(wins) else 0.0
         m["avg_loser"] = float(losses.mean()) if len(losses) else 0.0
         m["avg_bars_held"] = float(trades["bars"].mean())
+        streak = best = 0
+        for x in pnl:
+            streak = streak + 1 if x <= 0 else 0
+            best = max(best, streak)
+        m["max_consecutive_losses"] = int(best)
+        extra = trades["liq_fee"].sum() if "liq_fee" in trades else 0.0
+        extra += trades["rollover"].sum() if "rollover" in trades else 0.0
+        m["costs_total"] = float(m["costs_total"] + extra)
+        m["liquidation_fees_total"] = float(trades["liq_fee"].sum()) if "liq_fee" in trades else 0.0
+        m["rollover_total"] = float(trades["rollover"].sum()) if "rollover" in trades else 0.0
+        m["liquidations"] = int((trades["exit_reason"] == "liquidation").sum())
+        m["gross_return"] = m["gross_profit_total"] / start_capital      # before ALL costs
+        m["net_return"] = float(pnl.sum()) / start_capital               # after all costs
     else:
         m.update({"win_rate": 0.0, "profit_factor": 0.0, "expectancy": 0.0, "expectancy_r": 0.0})
+    if exposure is not None:
+        m["exposure"] = float(exposure)        # fraction of bars with an open position
     if margin_used is not None and len(margin_used):
         m["capital_utilization"] = float(margin_used.mean())
     return m

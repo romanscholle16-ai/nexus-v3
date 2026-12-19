@@ -39,9 +39,15 @@ def state_machine(long_entry, long_exit, short_entry, short_exit) -> np.ndarray:
     return out
 
 
-def _frame(df, signal, stop, tp=None):
+def _frame(df, signal, stop, tp=None, trail=None, limit_off=None, tp_frac=None):
     sig = pd.DataFrame({"signal": signal, "stop_dist": stop}, index=df.index)
     sig["tp_dist"] = tp if tp is not None else np.nan
+    if trail is not None:
+        sig["trail_dist"] = trail
+    if limit_off:
+        sig["entry_limit_off"] = float(limit_off); sig["limit_ttl"] = 2.0
+    if tp_frac:
+        sig["tp_frac"] = float(tp_frac)
     warm = sig["stop_dist"].isna()
     sig.loc[warm, "signal"] = 0
     return sig
@@ -60,7 +66,8 @@ def ema_trend(df, p):
     lm, sm = _dirmask(p, len(df))
     up, dn = (f > s).to_numpy(), (f < s).to_numpy()
     sig = state_machine(up & lm, ~up, dn & sm, ~dn)
-    return _frame(df, sig, a * p["atr_stop"])
+    tr = p.get("trail_atr", 0)
+    return _frame(df, sig, a * p["atr_stop"], trail=(a * tr) if tr else None)
 
 
 def donchian_breakout(df, p):
@@ -79,7 +86,7 @@ def bollinger_reversion(df, p):
     lm, sm = _dirmask(p, len(df))
     sig = state_machine(((c < lo).to_numpy()) & calm & lm, (c >= m).to_numpy(),
                         ((c > up).to_numpy()) & calm & sm, (c <= m).to_numpy())
-    return _frame(df, sig, a * p["atr_stop"])
+    return _frame(df, sig, a * p["atr_stop"], limit_off=p.get("limit_off", 0))
 
 
 def rsi_pullback(df, p):
@@ -99,7 +106,7 @@ def squeeze_breakout(df, p):
     sq = (rank < p["squeeze_pct"]).to_numpy()
     lm, sm = _dirmask(p, len(df))
     sig = state_machine(((c > up).to_numpy()) & sq & lm, (c < m).to_numpy(), ((c < lo).to_numpy()) & sq & sm, (c > m).to_numpy())
-    return _frame(df, sig, a * p["atr_stop"], a * p["tp_atr"])
+    return _frame(df, sig, a * p["atr_stop"], a * p["tp_atr"], tp_frac=p.get("tp_frac", 0))
 
 
 def ts_momentum(df, p):
@@ -185,19 +192,19 @@ class Family:
 FAMILIES: dict[str, Family] = {f.name: f for f in [
     Family("ema_trend", "Persistent trends: when fast EMA > slow EMA, forward returns are positive net of costs.",
            ema_trend, {"fast": [10, 20, 30, 50], "slow": [50, 100, 150, 200], "atr_stop": [2.0, 3.0, 4.0],
-                       "direction": ["both", "long"]}, ("swing", "position", "day")),
+                       "direction": ["both", "long"], "trail_atr": [0, 3.0, 5.0]}, ("swing", "position", "day")),
     Family("donchian_breakout", "Breakouts beyond the prior N-bar range continue (time-series momentum).",
            donchian_breakout, {"entry_n": [20, 40, 55, 80], "exit_n": [10, 20], "atr_stop": [2.0, 3.0],
                                "direction": ["both", "long"]}, ("swing", "position", "day")),
     Family("bollinger_reversion", "In low-ADX (ranging) regimes, closes outside the bands revert to the mean.",
            bollinger_reversion, {"n": [20, 30], "k": [2.0, 2.5], "adx_max": [20, 25], "atr_stop": [1.5, 2.5],
-                                 "direction": ["both"]}, ("intraday", "day", "scalping")),
+                                 "direction": ["both"], "limit_off": [0, 0.001, 0.003]}, ("intraday", "day", "scalping")),
     Family("rsi_pullback", "Short-term oversold pullbacks within a long-term trend resume the trend.",
            rsi_pullback, {"rsi_n": [2, 3, 5], "lo": [10, 20], "trend_n": [100, 200], "atr_stop": [2.0, 3.0],
                           "direction": ["both", "long"]}, ("day", "swing", "intraday")),
     Family("squeeze_breakout", "Volatility contraction precedes expansion; band breakouts after squeezes follow through.",
            squeeze_breakout, {"n": [20], "lookback": [100, 200], "squeeze_pct": [0.1, 0.2], "atr_stop": [1.5, 2.0],
-                              "tp_atr": [3.0, 5.0], "direction": ["both"]}, ("intraday", "day", "swing")),
+                              "tp_atr": [3.0, 5.0], "direction": ["both"], "tp_frac": [0, 0.5]}, ("intraday", "day", "swing")),
     Family("ts_momentum", "Significant trailing returns (vol-scaled) predict same-sign forward returns.",
            ts_momentum, {"lookback": [24, 48, 96, 168], "z": [0.5, 1.0], "atr_stop": [2.5, 4.0],
                          "direction": ["both", "long"]}, ("swing", "position")),

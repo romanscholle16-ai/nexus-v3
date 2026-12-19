@@ -24,7 +24,7 @@ def run_window(ctx: Ctx, family: str, params: dict, part: str = "train", cost_mu
         return BTResult([], empty, empty * 0, {}, {}), {"n_trades": 0, "total_return": 0.0, "note": "window too short"}
     res = run_backtest(w, sig.loc[w.index], ctx.spec, ctx.tf, ctx.cfg, funding=ctx.funding,
                        cost_mult=cost_mult, regimes=ctx.regimes)
-    m = compute_metrics(res.equity, res.trades_df(), ctx.cfg.capital, periods_per_year(ctx.portfolio), res.margin_used)
+    m = compute_metrics(res.equity, res.trades_df(), ctx.cfg.capital, periods_per_year(ctx.portfolio), res.margin_used, res.exposure)
     dr = res.equity.resample("1D").last().dropna().pct_change().dropna()
     m["sr_daily"] = float(dr.mean() / dr.std()) if len(dr) > 2 and dr.std() > 0 else 0.0
     m["rejected_orders"] = res.rejected

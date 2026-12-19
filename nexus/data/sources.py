@@ -24,21 +24,47 @@ OKX_INST = {"BTCUSDT": "BTC-USDT-SWAP", "ETHUSDT": "ETH-USDT-SWAP", "SOLUSDT": "
 OKX_BAR = {"1m": "1m", "3m": "3m", "5m": "5m", "15m": "15m", "30m": "30m", "1h": "1H", "4h": "4H", "12h": "12Hutc", "1d": "1Dutc"}
 
 
+def _health(url: str, ok: bool, latency_ms: float | None = None, err: str = ""):
+    """Record per-host source health. Never raises (health tracking must not break ingestion)."""
+    try:
+        from urllib.parse import urlparse
+        from ..core.db import session, SourceHealth, utcnow
+        host = urlparse(url).netloc
+        with session() as s:
+            h = s.get(SourceHealth, host) or SourceHealth(host=host, ok_count=0, fail_count=0, consecutive_failures=0)
+            if ok:
+                h.ok_count = (h.ok_count or 0) + 1; h.consecutive_failures = 0; h.last_ok = utcnow(); h.last_latency_ms = latency_ms
+            else:
+                h.fail_count = (h.fail_count or 0) + 1; h.consecutive_failures = (h.consecutive_failures or 0) + 1
+                h.last_failure = utcnow(); h.last_error = err[:500]
+            s.merge(h)
+    except Exception:
+        pass
+
+
 def _get(url: str, params=None, timeout=30, retries=3) -> requests.Response | None:
+    """GET with retries, exponential backoff and 429 rate-limit handling (honours Retry-After)."""
+    last = ""
     for i in range(retries):
+        t0 = time.time()
         try:
             r = requests.get(url, params=params, headers=UA, timeout=timeout)
             if r.status_code == 404:
-                return None
+                _health(url, True, (time.time() - t0) * 1000); return None
             if r.status_code == 429:
-                time.sleep(5 * (i + 1)); continue
+                last = "HTTP 429 rate limited"
+                wait = float(r.headers.get("Retry-After", 5 * (i + 1)) or 5)
+                time.sleep(min(wait, 60)); continue
             r.raise_for_status()
+            _health(url, True, (time.time() - t0) * 1000)
             return r
-        except requests.RequestException:
+        except requests.RequestException as e:
+            last = repr(e)
             if i == retries - 1:
-                raise
-            time.sleep(2 * (i + 1))
-    return None
+                _health(url, False, err=last); raise
+            time.sleep(2 ** (i + 1))
+    _health(url, False, err=last)
+    raise requests.RequestException(f"giving up after {retries} attempts: {last}")
 
 
 def month_list(months_back: int, today: dt.date | None = None) -> list[str]:

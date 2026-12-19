@@ -317,3 +317,65 @@ class SplitPlan(Base):
     train_end: Mapped[dt.datetime] = mapped_column(DateTime)
     valid_end: Mapped[dt.datetime] = mapped_column(DateTime)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class SpecVersion(Base):
+    """Spec versions recorded locally (manual verification through the admin UI). Append-only."""
+    __tablename__ = "spec_versions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    symbol: Mapped[str] = mapped_column(String(32), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    data: Mapped[str] = mapped_column(Text)
+    verified_by: Mapped[str] = mapped_column(String(64), default="")
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    __table_args__ = (UniqueConstraint("symbol", "version", name="uq_specver"),)
+
+
+class Task(Base):
+    """Persistent work queue. One row per unit of research work; retried with backoff; never deleted."""
+    __tablename__ = "tasks"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    service: Mapped[str] = mapped_column(String(32), index=True)
+    kind: Mapped[str] = mapped_column(String(32), index=True)       # experiment | validate | evolve | verify
+    payload: Mapped[str] = mapped_column(Text, default="{}")
+    dedup_key: Mapped[str] = mapped_column(String(96), index=True)
+    status: Mapped[str] = mapped_column(String(12), default="queued", index=True)  # queued|running|done|failed|dead
+    priority: Mapped[float] = mapped_column(Float, default=1.0)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    max_attempts: Mapped[int] = mapped_column(Integer, default=3)
+    not_before: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    started_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
+    finished_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
+    worker_pid: Mapped[int] = mapped_column(Integer, default=0)
+    result: Mapped[str] = mapped_column(Text, default="")
+    error: Mapped[str] = mapped_column(Text, default="")
+
+
+class MarketRegime(Base):
+    """Regime observations per instrument/timeframe (append-only history)."""
+    __tablename__ = "market_regimes"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    instrument: Mapped[str] = mapped_column(String(32), index=True)
+    timeframe: Mapped[str] = mapped_column(String(8))
+    bar_ts: Mapped[dt.datetime] = mapped_column(DateTime)
+    regime: Mapped[str] = mapped_column(String(32))
+    adx: Mapped[float | None] = mapped_column(Float, nullable=True)
+    vol_pct: Mapped[float | None] = mapped_column(Float, nullable=True)
+    trend_dir: Mapped[int] = mapped_column(Integer, default=0)
+    ret_20: Mapped[float | None] = mapped_column(Float, nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    __table_args__ = (UniqueConstraint("instrument", "timeframe", "bar_ts", name="uq_regime"),)
+
+
+class SourceHealth(Base):
+    """Per-host data source health (updated on every request)."""
+    __tablename__ = "source_health"
+    host: Mapped[str] = mapped_column(String(64), primary_key=True)
+    ok_count: Mapped[int] = mapped_column(Integer, default=0)
+    fail_count: Mapped[int] = mapped_column(Integer, default=0)
+    consecutive_failures: Mapped[int] = mapped_column(Integer, default=0)
+    last_ok: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
+    last_failure: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
+    last_error: Mapped[str] = mapped_column(Text, default="")
+    last_latency_ms: Mapped[float | None] = mapped_column(Float, nullable=True)
