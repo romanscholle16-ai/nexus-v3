@@ -261,8 +261,41 @@ def engine():
             def _pragma(conn, _):
                 c = conn.cursor(); c.execute("PRAGMA journal_mode=WAL"); c.execute("PRAGMA synchronous=NORMAL"); c.close()
         Base.metadata.create_all(_engine)
+        _migrate(_engine)
         _Session = sessionmaker(_engine, expire_on_commit=False)
     return _engine
+
+
+def _migrate(eng) -> list[str]:
+    """Additive schema migration: create missing tables (create_all) and add columns that newer versions
+    define but an existing database lacks. Never drops or rewrites data. Returns the columns added."""
+    from sqlalchemy import inspect as _inspect, text as _text
+    added = []
+    insp = _inspect(eng)
+    for t in Base.metadata.sorted_tables:
+        if not insp.has_table(t.name):
+            continue
+        have = {c["name"] for c in insp.get_columns(t.name)}
+        for c in t.columns:
+            if c.name in have:
+                continue
+            ddl_type = c.type.compile(dialect=eng.dialect)
+            default = ""
+            if c.default is not None and getattr(c.default, "is_scalar", False):
+                dv = c.default.arg
+                default = f" DEFAULT {int(dv) if isinstance(dv, bool) else repr(dv) if isinstance(dv, str) else dv}"
+            with eng.begin() as conn:
+                conn.execute(_text(f'ALTER TABLE "{t.name}" ADD COLUMN "{c.name}" {ddl_type}{default}'))
+            added.append(f"{t.name}.{c.name}")
+    if added:
+        try:
+            with eng.begin() as conn:
+                conn.execute(_text("CREATE TABLE IF NOT EXISTS schema_migrations (ts TEXT, change TEXT)"))
+                for a_ in added:
+                    conn.execute(_text("INSERT INTO schema_migrations VALUES (datetime('now'), :c)"), {"c": a_})
+        except Exception:
+            pass
+    return added
 
 
 def reset_engine():
@@ -285,11 +318,35 @@ def session():
         s.close()
 
 
+# Mandated risk ceilings (the original NEXUS directive): 0.5% per trade, 1.5% open, 2% daily, 4% weekly,
+# 8% drawdown suspension. Stored settings can tighten these, never loosen them.
+RISK_CEILINGS = {"max_trade_risk": 0.005, "max_open_risk": 0.015, "max_daily_loss": 0.02, "max_weekly_loss": 0.04,
+                 "max_drawdown_suspend": 0.08, "max_margin_utilization": 0.5, "max_positions": 3,
+                 "max_positions_per_instrument": 1, "max_instrument_risk": 0.005, "max_cluster_risk": 0.01,
+                 "correlation_threshold": 0.7}
+
+
+def clamp_risk(risk: dict) -> dict:
+    """Enforce the ceilings on any risk dict (e.g. a hand-edited database row): values above a ceiling,
+    non-numeric or non-positive values fall back to the ceiling."""
+    out = dict(risk)
+    for k, cap in RISK_CEILINGS.items():
+        try:
+            v = float(out.get(k, cap))
+        except (TypeError, ValueError):
+            v = cap
+        out[k] = cap if (v <= 0 or v > cap) else (int(v) if isinstance(cap, int) else v)
+    return out
+
+
 def get_settings() -> dict:
     out = json.loads(json.dumps(DEFAULT_SETTINGS))
     with session() as s:
         for row in s.scalars(select(Setting)):
-            out[row.key] = json.loads(row.value)
+            v = json.loads(row.value)
+            # merge dict sections so keys added in newer versions keep their defaults
+            out[row.key] = {**out[row.key], **v} if isinstance(v, dict) and isinstance(out.get(row.key), dict) else v
+    out["risk"] = clamp_risk(out["risk"])
     return out
 
 

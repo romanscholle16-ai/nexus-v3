@@ -380,8 +380,8 @@ def settings_get():
     return get_settings()
 
 
-RISK_CEILINGS = {k: v for k, v in __import__("nexus.core.config", fromlist=["DEFAULT_SETTINGS"]).DEFAULT_SETTINGS["risk"].items()
-                 if k != "correlation_threshold"}
+from ..core.db import RISK_CEILINGS as _RC
+RISK_CEILINGS = {k: v for k, v in _RC.items() if k != "correlation_threshold"}
 
 
 def _check_risk(value: dict) -> None:

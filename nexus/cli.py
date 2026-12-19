@@ -1,4 +1,4 @@
-"""NEXUS system commands: init | start | stop | restart | check | backup | verify-backup [file|latest] |
+"""NEXUS system commands: init | download | start | stop | restart | check | backup | verify-backup [file|latest] |
 restore [file|latest] |
 install-autostart | uninstall-autostart. Used by the *_NEXUS.bat / .sh wrappers."""
 from __future__ import annotations
@@ -132,10 +132,60 @@ def check() -> int:
         rows.append("  latest errors: " + ("none" if not errs else ""))
         for e in errs:
             rows.append(f"    {e['ts']} {e['actor']} {e['event']}: {str(e['details'])[:160]}")
+    # risk configuration and live-trading state
+    try:
+        from .core.config import LIVE_TRADING_ENABLED
+        from .core.db import get_settings as _gs
+        r = _gs()["risk"]
+        line("live trading", not LIVE_TRADING_ENABLED, "DISABLED (code constant; no order-placement code exists)"
+             if not LIVE_TRADING_ENABLED else "ENABLED - this build must never do this")
+        rows.append(f"  risk: {r['max_trade_risk']:.2%}/trade, {r['max_open_risk']:.2%} open, {r['max_daily_loss']:.0%} daily, "
+                    f"{r['max_weekly_loss']:.0%} weekly, {r['max_drawdown_suspend']:.0%} drawdown suspension, "
+                    f"{r['max_positions']} positions max")
+        hist = history_check()
+        line("research history", hist["ok"], hist["detail"])
+    except Exception as e:
+        line("research history", False, repr(e)[:150])
     print("NEXUS V3 status  (research & paper trading only; live trading DISABLED)")
     print("\n".join(rows))
     print("STATUS:", "HEALTHY" if ok else "DEGRADED")
     return 0 if ok else 1
+
+
+HISTORY_TABLES = ("experiments", "graveyard", "stage_reports", "strategies", "hypotheses", "datasets", "audit_log")
+
+
+def history_check() -> dict:
+    """Research history must never shrink. Compares current row counts with the snapshot taken at the
+    previous check (var/history_snapshot.json, kept across restarts) and updates the snapshot."""
+    import datetime as _dt
+    from sqlalchemy import text
+    from .core.db import engine
+    with engine().connect() as c:
+        now = {t: c.execute(text(f"SELECT COUNT(*) FROM {t}")).scalar() for t in HISTORY_TABLES}
+    f = VAR / "history_snapshot.json"
+    prev = json.loads(f.read_text()) if f.exists() else None
+    shrunk = [t for t in HISTORY_TABLES if prev and now[t] < prev["counts"].get(t, 0)]
+    if not shrunk:
+        f.write_text(json.dumps({"at": _dt.datetime.now(_dt.timezone.utc).isoformat(), "counts": now,
+                                 "first_seen": (prev or {}).get("first_seen") or _dt.datetime.now(_dt.timezone.utc).isoformat()}))
+    d = f"{now['experiments']} experiments, {now['graveyard']} graveyard, {now['stage_reports']} stage reports"
+    if prev:
+        d += f" (previous check {prev['at'][:16]}: {prev['counts'].get('experiments')} experiments)"
+    if shrunk:
+        d = "HISTORY SHRANK in " + ", ".join(shrunk) + " - restore from backup (RESTORE_NEXUS.bat) and investigate; " + d
+    return {"ok": not shrunk, "detail": d, "counts": now}
+
+
+def download() -> int:
+    """Initial / manual data download (same pipeline the worker runs every 30 minutes)."""
+    from .core.db import engine
+    from .data.pipeline import refresh_all
+    engine()
+    print("Downloading market data (first run: about 1 GB, 10-20 minutes). Progress follows.")
+    res = refresh_all(log=print)
+    print("download finished:", json.dumps(res, default=str)[:400])
+    return 0
 
 
 def init() -> int:
@@ -148,9 +198,23 @@ def init() -> int:
     for m in arch:
         r = import_archive(m.parent)
         print(f"research archive {m.parent.name}: {r}")
+    # every archived experiment must be present, unchanged (id + fingerprint + metrics)
+    expected = {}
+    for m in arch:
+        f = m.parent / "experiments.jsonl"
+        for line in f.read_text().splitlines():
+            if line.strip():
+                r = json.loads(line); expected[r["id"]] = (r["fingerprint"], r["metrics"])
     with session() as s:
         n = s.scalar(select(func.count()).select_from(Experiment))
-    print(f"database ready; experiments on record: {n}")
+        have = {e.id: (e.fingerprint, e.metrics) for e in s.scalars(select(Experiment).where(Experiment.id.in_(list(expected))))}
+    missing = sorted(set(expected) - set(have))
+    changed = sorted(i for i in expected if i in have and have[i] != expected[i])
+    print(f"database ready; experiments on record: {n}; archived experiments: {len(expected)}, "
+          f"present: {len(expected) - len(missing)}, missing: {len(missing)}, altered: {len(changed)}")
+    if missing or changed:
+        print(f"ARCHIVE CHECK FAILED: missing {missing[:10]} altered {changed[:10]}"); return 1
+    print("ARCHIVE CHECK OK: every archived experiment is present and unchanged")
     return 0
 
 
@@ -225,6 +289,8 @@ def main(argv=None) -> int:
         return verify_backup(a[1] if len(a) > 1 else "latest")
     if c == "init":
         return init()
+    if c == "download":
+        return download()
     if c == "restore":
         return do_restore(a[1] if len(a) > 1 else "latest")
     if c in ("install-autostart", "uninstall-autostart"):

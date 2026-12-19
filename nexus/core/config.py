@@ -27,7 +27,7 @@ DEFAULT_SETTINGS: dict = {
     "objectives": {"monthly_primary": 0.15, "monthly_stretch": 0.50, "min_trades_per_week": 1.0},
     "risk": {"max_trade_risk": 0.005, "max_open_risk": 0.015, "max_daily_loss": 0.02,
               "max_weekly_loss": 0.04, "max_drawdown_suspend": 0.08, "max_margin_utilization": 0.5,
-              "max_positions": 3, "max_positions_per_instrument": 1, "max_instrument_risk": 0.01,
+              "max_positions": 3, "max_positions_per_instrument": 1, "max_instrument_risk": 0.005,
               "correlation_threshold": 0.7, "max_cluster_risk": 0.01},
     "markets": {"crypto": ["BTCUSDT", "ETHUSDT", "SOLUSDT"], "index": ["US500", "NAS100"]},
     "timeframes": ["1m", "3m", "5m", "15m", "30m", "1h", "4h", "12h", "1d"],
