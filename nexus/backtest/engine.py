@@ -16,8 +16,10 @@ Timing contract (enforced, tested):
   * Trailing stop (sig.trail_dist): ratcheted at each bar close, effective from the next bar.
 Costs: fees, spread, slippage, actual historical funding (perps) at each settlement on position
 value, CFD overnight financing per rollover incl. Wednesday triple, tokenized-product rollover
-(opening price x qty x rate x days at 16:00 UTC), isolated-margin liquidation using the tiered
-maintenance margin rate plus a SEPARATE liquidation fee. Sizing is risk-based (stop distance),
+(opening price x qty x rate x days at 16:00 UTC). Liquidation price uses the tiered maintenance
+margin rate; entries whose liquidation price is inside the stop are rejected, so liquidation happens
+only when a bar OPENS beyond the liquidation price: forced close at the open plus a SEPARATE
+liquidation fee (qty x liquidation price x rate) - the cross-margin outcome, conservative for isolated. Sizing is risk-based (stop distance),
 never leverage-based; orders above max_qty are capped, below min_qty rejected.
 """
 from __future__ import annotations
@@ -283,16 +285,26 @@ def run_backtest(df: pd.DataFrame, sig: pd.DataFrame, spec: Spec, tf: str, cfg: 
             hit_tp = np.isfinite(P.tp) and (h[i] > P.tp if s > 0 else l[i] < P.tp)
             if hit_stop:
                 gap = (o[i] < P.stop) if s > 0 else (o[i] > P.stop)
-                trig = o[i] if (gap and i > P.entry_i) else P.stop
-                close(i, cm.market_fill(trig, -s), "stop")
+                gap_liq = gap and i > P.entry_i and ((o[i] <= P.liq) if s > 0 else (o[i] >= P.liq))
+                if gap_liq:
+                    # the bar opened beyond the liquidation price: the venue force-closes at market (the open)
+                    # and charges the liquidation fee (qty x liquidation price x rate). This is the cross-margin
+                    # outcome; it is conservative if the account is isolated (loss would be capped at margin).
+                    close(i, cm.market_fill(o[i], -s), "liquidation",
+                          extra_liq_fee=spec.liq_fee * P.liq * P.qty * cs * cost_mult)
+                else:
+                    trig = o[i] if (gap and i > P.entry_i) else P.stop
+                    close(i, cm.market_fill(trig, -s), "stop")
             elif hit_liq:
                 close(i, P.liq, "liquidation", extra_liq_fee=spec.liq_fee * P.liq * P.qty * cs * cost_mult)
             elif hit_tp:
                 if P.tp_frac < 1.0:
                     part = round_qty(P.qty * P.tp_frac, spec.qty_step)
-                    if part >= spec.min_qty and P.qty - part >= spec.min_qty:
+                    eps = spec.qty_step * 1e-6                   # quantities are multiples of qty_step
+                    if part >= spec.min_qty - eps and P.qty - part >= spec.min_qty - eps:
                         tp_px = P.tp
                         close(i, tp_px, "take_profit_partial", maker=True, qty=part)
+                        P.qty = round(round(P.qty / spec.qty_step) * spec.qty_step, 12)   # snap the remainder
                         P.tp = np.nan; P.stop = P.entry          # remainder protected at break-even
                     else:
                         close(i, P.tp, "take_profit", maker=True)

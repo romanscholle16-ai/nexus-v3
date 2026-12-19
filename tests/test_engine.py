@@ -36,11 +36,12 @@ def test_entry_next_open_and_stop_pnl(flat_spec):
 
 
 def test_gap_through_stop_fills_at_open(flat_spec):
-    df = make_df([[100, 100, 100, 100], [100, 100, 100, 100], [100, 101, 99, 100], [90, 91, 89, 90], [90, 90, 90, 90]])
+    # gap opens at 93: below the 95 stop but above the ~91 liquidation price -> stop filled at the open
+    df = make_df([[100, 100, 100, 100], [100, 100, 100, 100], [100, 101, 99, 100], [93, 94, 92, 93], [93, 93, 93, 93]])
     sig = sig_frame(df, [0, 1, 1, 1, 1], [5] * 5)
     t = run_backtest(df, sig, flat_spec, "1h", CFG).trades[0]
     assert t.exit_reason == "stop"
-    assert t.exit_price == pytest.approx(90 * (1 - 6e-4))   # open 90, not the stop level 95
+    assert t.exit_price == pytest.approx(93 * (1 - 6e-4))   # open 93, not the stop level 95
 
 
 def test_stop_before_take_profit_same_bar(flat_spec):

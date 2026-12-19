@@ -38,7 +38,7 @@ def size_position(equity: float, risk_frac: float, entry: float, stop_dist: floa
         need = spec.min_qty * per_unit
         return SizeResult(0, 0, 0, lev, 0, f"min order {spec.min_qty} needs risk ${need:.2f} > budget ${budget:.2f} "
                                            f"(or margin insufficient); rejected - risk is never increased")
-    liq = liquidation_price(side, entry, lev, spec.mmr)
+    liq = liquidation_price(side, entry, lev, spec.mmr_for(entry * qty * cs))   # same tiered MMR as the engine
     stop = entry - side * stop_dist
     if (side > 0 and liq >= stop) or (side < 0 and liq <= stop):
         return SizeResult(0, 0, 0, lev, liq, "liquidation price inside stop distance")

@@ -4,7 +4,7 @@ import datetime as dt, hashlib, json
 from dataclasses import dataclass
 from functools import lru_cache
 import pandas as pd
-from ..core.db import session, SplitPlan, get_settings
+from ..core.db import session, Dataset, SplitPlan, get_settings
 from ..data import store
 from ..features.indicators import regime
 from ..specs.specs import get_spec, Spec
@@ -65,8 +65,16 @@ def split_plan(instrument: str, tf: str, idx: pd.DatetimeIndex, portfolio: str) 
 _cache: dict = {}
 
 
-def load_ctx(instrument: str, tf: str) -> Ctx | None:
-    ds = store.latest_clean(instrument, tf)
+def load_ctx(instrument: str, tf: str, dataset_id: int | None = None) -> Ctx | None:
+    """Context on the latest clean dataset, or on a specific (immutable) dataset version for reproduction."""
+    if dataset_id is None:
+        ds = store.latest_clean(instrument, tf)
+    else:
+        from pathlib import Path
+        with session() as s:
+            ds = s.get(Dataset, dataset_id)
+        if ds is None or ds.validation_status == "archived" or not Path(ds.path).exists():
+            return None
     if ds is None or ds.rows < MIN_BARS:
         return None
     key = (instrument, tf, ds.id)

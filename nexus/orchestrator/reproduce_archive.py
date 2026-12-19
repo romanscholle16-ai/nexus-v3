@@ -28,7 +28,15 @@ def reproduce_all(out: str | None = None, log=print) -> dict:
         _, m = run_window(rctx, e.family, json.loads(e.params), start=pd.Timestamp(start), end=pd.Timestamp(end))
         old = json.loads(e.metrics)
         ok = m.get("n_trades") == old.get("n_trades") and abs((m.get("net_profit") or 0) - (old.get("net_profit") or 0)) < 1e-6
-        res = "reproduced" if ok else ("dataset_changed" if not same_ds else "mismatch")
+        if not ok and not same_ds:
+            # the dataset was rebuilt since (e.g. a rolling source window): re-run on the original version
+            octx = load_ctx(e.instrument, e.timeframe, dataset_id=e.dataset_id)
+            if octx is not None:
+                octx = dataclasses.replace(octx, spec=get_spec(e.instrument, sv)) if sv else octx
+                _, m = run_window(octx, e.family, json.loads(e.params), start=pd.Timestamp(start), end=pd.Timestamp(end))
+                ok = m.get("n_trades") == old.get("n_trades") and abs((m.get("net_profit") or 0) - (old.get("net_profit") or 0)) < 1e-6
+                same_ds = "original version re-used"
+        res = "reproduced" if ok else ("dataset_changed" if same_ds is False else "mismatch")
         summary[res] += 1
         rows.append({"id": e.id, "family": e.family, "instrument": e.instrument, "tf": e.timeframe, "result": res,
                      "stored": {"n_trades": old.get("n_trades"), "net_profit": old.get("net_profit")},

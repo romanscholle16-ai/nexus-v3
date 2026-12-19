@@ -17,13 +17,16 @@ def S(df, signal, stop, **cols):
 
 
 def test_liquidation_fee_charged_separately(flat_spec):
-    # tiny maintenance margin + 20x leverage puts liquidation ABOVE a wide stop? no: we need liq hit
-    # before the stop is possible only when liq is between entry and stop, which is rejected. So test
-    # a gap bar that jumps past BOTH: stop is checked first -> stop exit (never a free liquidation).
+    # a gap bar that opens beyond BOTH the stop and the liquidation price is a forced liquidation at the
+    # open, charged the separate liquidation fee = rate x liquidation price x qty (never a free exit)
     spec = replace(flat_spec, liq_fee=0.012)
     df = make_df([[100] * 4, [100] * 4, [100, 100, 99, 100], [80, 81, 79, 80], [80] * 4])
     t = run_backtest(df, S(df, [0, 1, 1, 1, 1], [5] * 5), spec, "1h", CFG).trades[0]
-    assert t.exit_reason == "stop" and t.liq_fee == 0.0
+    entry = 100 * (1 + 6e-4)
+    liq = liquidation_price(1, entry, 10, spec.mmr)
+    assert t.exit_reason == "liquidation"
+    assert t.liq_fee == pytest.approx(0.012 * liq * t.qty)
+    assert t.net_pnl == pytest.approx(t.gross_pnl - t.fees - t.funding - t.financing - t.liq_fee - t.rollover)
 
 
 def test_liquidation_path_and_fee(flat_spec):
