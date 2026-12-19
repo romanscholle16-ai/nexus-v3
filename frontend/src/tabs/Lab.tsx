@@ -6,27 +6,30 @@ import { StrategyDrawer } from './StrategyDrawer'
 
 const STATUSES = ['all', 'candidate', 'paper', 'qualified', 'rejected', 'suspended']
 
-function Funnel({ lab }: { lab: Rec }) {
+function Funnel({ lab, items }: { lab: Rec; items: Rec[] }) {
   const names = lab.stage_names as Record<string, string>
   const active = (lab.active_by_stage ?? {}) as Record<string, number>
   const stages = Object.keys(names).map(Number).sort((a, b) => a - b)
-  const max = Math.max(1, ...stages.map((s) => active[String(s)] ?? 0))
+  const reached = (s: number) => items.filter((x) => x.stage >= s).length
+  const max = Math.max(1, items.length, ...stages.map((s) => active[String(s)] ?? 0))
   return (
     <div>
       {stages.map((s) => {
         const n = active[String(s)] ?? 0
+        const r = reached(s)
         return (
           <div className="funnel-row" key={s}>
             <span className="dim">{s}</span>
             <span>{names[String(s)]}</span>
-            <div className="funnel-bar">
-              <div style={{ width: `${(n / max) * 100}%` }} />
+            <div className="funnel-bar" title={`${r} strategies passed stage ${s} (any status); ${n} currently active here`}>
+              <div style={{ width: `${(r / max) * 100}%`, background: '#2b5d94' }} />
+              <div style={{ width: `${(n / max) * 100}%`, background: 'var(--info)', marginTop: -14 }} />
             </div>
-            <span style={{ textAlign: 'right' }}>{n}</span>
+            <span style={{ textAlign: 'right' }}>{n} / {r}</span>
           </div>
         )
       })}
-      <div className="note">Non-rejected strategies by highest stage reached.</div>
+      <div className="note">Right column: active (non-rejected) at this stage / total strategies that reached at least this stage (incl. rejected). Stage = highest stage passed.</div>
     </div>
   )
 }
@@ -56,7 +59,7 @@ export function Lab() {
           <>
             <div className="grid g2" style={{ marginBottom: 12 }}>
               <Card title="Validation pipeline funnel (12 stages)">
-                <Funnel lab={l} />
+                <Funnel lab={l} items={items} />
               </Card>
               <div>
                 <Card title="Running jobs / experiments">
