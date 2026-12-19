@@ -1,20 +1,41 @@
 # BTCC specification verification procedure
 
-**Status (2026-12-19): NO BTCC field is verified.** BTCC's site (btcc.com/en-CA/fees, support-center,
-contract pages) returned HTTP 403 to every automated request from the build environment. A web search
-found only third-party figures, which conflict with each other: taker fees of 0.045%–0.048% and maker
-fees of 0.025%–0.03% at VIP0, from tradersunion.com, bitdegree.org and crypto.news.
+**Status (2026-12-19, spec version 3).**
+
+Earlier in the build, every automated request to btcc.com returned HTTP 403. Later the same day, NEXUS
+received the official pages (HTTP 200) and recorded these fields as VERIFIED, each with its URL and the
+exact quoted text in `nexus/specs/btcc_specs.json`:
+
+| Field | Instruments | Value | Official source (en-CA) |
+|---|---|---|---|
+| funding (schedule + formula) | BTCUSDT, ETHUSDT, SOLUSDT | every 8 h at 00:00, 08:00, 16:00 UTC; fee = position value × funding rate | support-center/detail/22348642432025 |
+| liquidation_fee | BTCUSDT, ETHUSDT, SOLUSDT | 1.2% (fee = liquidation qty × liquidation price × rate) | support-center/detail/25537056593817 |
+| rollover | BTCUSDT, ETHUSDT, SOLUSDT | NOT_APPLICABLE ("Cryptocurrency futures trading does not charge rollover fees") | support-center/detail/50574140919193 |
+
+**Still NOT verified** (status REFERENCE_UNCONFIRMED, CONSERVATIVE_ESTIMATE, UNVERIFIED or UNAVAILABLE):
+* All instruments: BTCC symbol, product category, contract size, tick size, minimum quantity,
+  quantity step, maker fee, taker fee, maximum leverage, margin tiers and trading hours.
+  - The fee page renders its table with JavaScript, so the numbers are not in the HTML.
+  - Contract details are shown only in the trading interface.
+  - The maker 0.030% and taker 0.055% (VIP 0) you supplied are used as REFERENCE_UNCONFIRMED values.
+* S&P 500 / Nasdaq 100: the product type (CFD or tokenized futures) is unknown, so it is also unknown
+  whether the 1.5% liquidation fee, the 16:00 UTC rollover or CFD overnight financing applies.
+  - The CFD page confirms that overnight fees are charged 3× on Wednesdays.
+  - The product-specific rate is not published outside the logged-in trading page.
+
+Funding *rates* used in research come from proxy venues: the Binance USDT-M archive for history and
+OKX for live data. They are not BTCC's rates.
 
 Consequences enforced in code:
-* `nexus/specs/btcc_specs.json` marks every field `UNVERIFIED` or `CONSERVATIVE_ESTIMATE` and
-  records its source. The estimates are deliberately pessimistic. For example, the taker fee is
-  0.06%, which is higher than any reported figure.
-* Stage 10 (real-time compatibility) reports the unverified fields.
-* **Stage 12 (final qualification) is impossible until every critical field is VERIFIED.**
-  Strategies that pass stages 1–11 stay in paper trading.
-* S&P 500 / Nasdaq 100: we have not confirmed the exact BTCC product. It could be a CFD,
-  tokenized futures or something else, and the symbol is also unconfirmed. We model it as a
-  CFD-style product with conservative financing.
+* **Stage 12 (final qualification) is impossible until every critical field is VERIFIED** (or a sourced
+  NOT_APPLICABLE). Strategies that pass stages 1–11 stay in paper trading.
+* Research and paper trading may use the reference and estimated values, which are labelled as such.
+
+## Fastest way to verify: the dashboard
+Open **BTCC Specifications** in the dashboard. For each field, enter the value, the official
+`https://www.btcc.com/...` URL and the exact text shown there. Each submission appends a new immutable
+version; the API rejects entries without an official URL and a quote. Versions recorded this way live
+in the database. To make them permanent for every install, also follow the file procedure below.
 
 ## How to verify (manual, about 15 minutes, in a normal browser)
 1. Open https://www.btcc.com/en-CA/fees and each product's contract-detail page (BTCUSDT, ETHUSDT,

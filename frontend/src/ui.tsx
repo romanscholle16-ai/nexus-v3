@@ -41,16 +41,27 @@ export function statusTone(s: string): 'ok' | 'warn' | 'bad' | 'dim' | 'info' {
     case 'pass':
     case 'ok':
     case 'VERIFIED':
+    case 'OK':
+    case 'UP':
       return 'ok'
     case 'paper':
     case 'candidate':
     case 'degraded':
     case 'CONSERVATIVE_ESTIMATE':
+    case 'REFERENCE_UNCONFIRMED':
+    case 'ESTIMATE':
+    case 'STALE':
+    case 'WARN':
+    case 'DEGRADED':
       return 'warn'
     case 'rejected':
     case 'failed':
     case 'suspended':
     case 'UNVERIFIED':
+    case 'UNAVAILABLE':
+    case 'MISSING':
+    case 'REJECTED':
+    case 'DOWN':
     case 'fail':
       return 'bad'
     case 'NOT_APPLICABLE':
@@ -235,5 +246,42 @@ export function EquityChart({ points, height = 260, baseline }: { points?: [stri
       <div ref={ref} className="chart" data-testid="equity-chart" />
       {points.length < 2 && <div className="note">Only {points.length} data point so far - curve builds as paper/simulated equity accrues.</div>}
     </>
+  )
+}
+
+export function Pager({ total, offset, limit, onChange }: { total: number; offset: number; limit: number; onChange: (o: number) => void }) {
+  const from = total === 0 ? 0 : offset + 1
+  const to = Math.min(total, offset + limit)
+  return (
+    <div className="row" style={{ marginTop: 8 }}>
+      <button disabled={offset <= 0} onClick={() => onChange(Math.max(0, offset - limit))} data-testid="pg-prev">
+        Prev
+      </button>
+      <button disabled={offset + limit >= total} onClick={() => onChange(offset + limit)} data-testid="pg-next">
+        Next
+      </button>
+      <span className="dim mono">
+        {from}-{to} of {total}
+      </span>
+    </div>
+  )
+}
+
+/** Gauge: current usage vs limit (both fractions or counts). */
+export function Gauge({ label, value, limit, fmt }: { label: string; value: number | null | undefined; limit: number | null | undefined; fmt: (v: number) => string }) {
+  const ok = typeof value === 'number' && typeof limit === 'number' && limit > 0
+  const frac = ok ? value / limit : null
+  const tone = frac === null ? 'info' : frac >= 1 ? 'bad' : frac >= 0.75 ? 'warn' : 'ok'
+  return (
+    <div style={{ marginBottom: 10 }}>
+      <div className="row" style={{ marginBottom: 0, justifyContent: 'space-between' }}>
+        <span>{label}</span>
+        <span className="mono">
+          {typeof value === 'number' ? fmt(value) : DASH} / {typeof limit === 'number' ? fmt(limit) : DASH}
+          {frac !== null && <span className="dim"> ({(frac * 100).toFixed(0)}%)</span>}
+        </span>
+      </div>
+      <Progress value={frac} tone={tone} />
+    </div>
   )
 }

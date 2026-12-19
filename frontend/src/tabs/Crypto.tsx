@@ -6,7 +6,7 @@ export function Crypto() {
   const poll = usePoll<Rec>('/api/markets/crypto', 20000)
   return (
     <>
-      <h2>Crypto</h2>
+      <h2>Crypto Markets</h2>
       <Gate poll={poll}>
         {(d) => (
           <div className="grid g2">

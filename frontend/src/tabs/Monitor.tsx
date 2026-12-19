@@ -7,7 +7,7 @@ export function Monitor() {
   const poll = usePoll<Rec>('/api/market-monitor', 15000)
   return (
     <>
-      <h2>Market Monitor</h2>
+      <h2>Live Market Monitor</h2>
       <Gate poll={poll}>
         {(d) => {
           const qs = d.quotes as Rec[]

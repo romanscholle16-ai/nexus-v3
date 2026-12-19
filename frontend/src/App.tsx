@@ -1,24 +1,40 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api, useApiDown, usePoll, type Rec } from './api'
 import { Badge, statusTone } from './ui'
 import { Overview } from './tabs/Overview'
 import { Crypto } from './tabs/Crypto'
 import { Indices } from './tabs/Indices'
-import { Lab } from './tabs/Lab'
 import { Monitor } from './tabs/Monitor'
+import { Lab } from './tabs/Lab'
+import { Performance } from './tabs/Performance'
+import { Experiments } from './tabs/Experiments'
+import { Graveyard } from './tabs/Graveyard'
 import { Portfolio } from './tabs/Portfolio'
+import { Paper } from './tabs/Paper'
+import { Risk } from './tabs/Risk'
+import { DataHealth } from './tabs/DataHealth'
 import { Health } from './tabs/Health'
+import { Agents } from './tabs/Agents'
+import { Specs } from './tabs/Specs'
 import { Settings } from './tabs/Settings'
 import { dt } from './fmt'
 
 const TABS = [
   ['overview', 'Overview'],
-  ['crypto', 'Crypto'],
-  ['indices', 'Stocks/Indices'],
-  ['lab', 'Strategy Lab'],
-  ['monitor', 'Market Monitor'],
+  ['crypto', 'Crypto Markets'],
+  ['indices', 'Index Markets'],
+  ['monitor', 'Live Market Monitor'],
+  ['lab', 'Strategy Research Lab'],
+  ['performance', 'Strategy Performance'],
+  ['experiments', 'Experiment History'],
+  ['graveyard', 'Strategy Graveyard'],
   ['portfolio', 'Portfolio'],
+  ['paper', 'Paper Trading'],
+  ['risk', 'Risk Management'],
+  ['data', 'Data Health'],
   ['health', 'System Health'],
+  ['agents', 'Agent Activity'],
+  ['specs', 'BTCC Specifications'],
   ['settings', 'Settings'],
 ] as const
 type TabId = (typeof TABS)[number][0]
@@ -48,6 +64,15 @@ export default function App() {
       setBusy(false)
     }
   }
+
+  useEffect(() => {
+    const f = () => {
+      const h = location.hash.slice(1) as TabId
+      if (TABS.some((t) => t[0] === h)) setTab(h)
+    }
+    window.addEventListener('hashchange', f)
+    return () => window.removeEventListener('hashchange', f)
+  }, [])
 
   const go = (t: TabId) => {
     setTab(t)
@@ -88,10 +113,18 @@ export default function App() {
         {tab === 'overview' && <Overview poll={ov} />}
         {tab === 'crypto' && <Crypto />}
         {tab === 'indices' && <Indices />}
-        {tab === 'lab' && <Lab />}
         {tab === 'monitor' && <Monitor />}
+        {tab === 'lab' && <Lab />}
+        {tab === 'performance' && <Performance />}
+        {tab === 'experiments' && <Experiments />}
+        {tab === 'graveyard' && <Graveyard />}
         {tab === 'portfolio' && <Portfolio />}
+        {tab === 'paper' && <Paper />}
+        {tab === 'risk' && <Risk />}
+        {tab === 'data' && <DataHealth />}
         {tab === 'health' && <Health />}
+        {tab === 'agents' && <Agents />}
+        {tab === 'specs' && <Specs />}
         {tab === 'settings' && <Settings onSaved={ov.reload} />}
       </main>
     </>

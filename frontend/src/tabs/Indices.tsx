@@ -9,7 +9,7 @@ export function Indices() {
   const poll = usePoll<Rec>('/api/markets/index', 20000)
   return (
     <>
-      <h2>Stocks / Indices</h2>
+      <h2>Index Markets</h2>
       <Gate poll={poll}>
         {(d) => {
           const sess = d.session ?? null

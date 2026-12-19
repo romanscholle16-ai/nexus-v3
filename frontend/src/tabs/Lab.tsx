@@ -1,10 +1,6 @@
-import { useMemo, useState } from 'react'
 import { usePoll, type Rec } from '../api'
-import { Badge, Card, Gate, Table, statusTone } from '../ui'
-import { dt, int, num, pct, str } from '../fmt'
-import { StrategyDrawer } from './StrategyDrawer'
-
-const STATUSES = ['all', 'candidate', 'paper', 'qualified', 'rejected', 'suspended']
+import { Badge, Card, Gate, Table } from '../ui'
+import { dt, int, num, pct } from '../fmt'
 
 function Funnel({ lab, items }: { lab: Rec; items: Rec[] }) {
   const names = lab.stage_names as Record<string, string>
@@ -37,23 +33,12 @@ function Funnel({ lab, items }: { lab: Rec; items: Rec[] }) {
 export function Lab() {
   const lab = usePoll<Rec>('/api/lab', 20000)
   const strats = usePoll<Rec>('/api/strategies?limit=500', 20000)
-  const exps = usePoll<Rec>('/api/experiments?limit=100', 20000)
-  const grave = usePoll<Rec>('/api/graveyard?limit=200', 20000)
-  const [status, setStatus] = useState('all')
-  const [q, setQ] = useState('')
-  const [open, setOpen] = useState<number | null>(null)
-
+  const plan = usePoll<Rec>('/api/research/plan?limit=20', 30000)
+  const reg = usePoll<Rec>('/api/regimes', 30000)
   const items: Rec[] = strats.data?.items ?? []
-  const counts = useMemo(() => {
-    const c: Record<string, number> = { all: items.length }
-    for (const s of items) c[s.status] = (c[s.status] ?? 0) + 1
-    return c
-  }, [items])
-  const filtered = items.filter((s) => (status === 'all' || s.status === status) && (!q || `${s.name} ${JSON.stringify(s.params)} ${s.family}`.toLowerCase().includes(q.toLowerCase())))
-
   return (
     <>
-      <h2>Strategy Lab</h2>
+      <h2>Strategy Research Lab</h2>
       <Gate poll={lab}>
         {(l) => (
           <>
@@ -78,6 +63,28 @@ export function Lab() {
                 </Card>
               </div>
             </div>
+            <Card title="Research plan (ranked directions)" right={<span className="dim">top 20 by score</span>}>
+              <Gate poll={plan}>
+                {(p) => (
+                  <Table
+                    head={['#', 'Family', 'Portfolio', 'Instrument', 'TF', 'Regime', 'Score', 'Experiments', 'Passed', 'Too-few-trades fails']}
+                    empty="No research plan yet."
+                    rows={((p.plan ?? []) as Rec[]).map((x, i) => [String(i + 1), x.family, x.portfolio, x.instrument, x.timeframe, x.regime ?? '—', num(x.score, 3), int(x.n_experiments), int(x.n_passed), int(x.too_few_trades_failures)])}
+                  />
+                )}
+              </Gate>
+            </Card>
+            <Card title="Current market regimes">
+              <Gate poll={reg}>
+                {(r) => (
+                  <Table
+                    head={['Instrument', 'TF', 'Regime', 'ADX', 'Vol pct', 'Trend dir', '20-bar return', 'Bar (UTC)']}
+                    empty="No regime data yet."
+                    rows={((r.current ?? []) as Rec[]).map((x) => [x.instrument, x.timeframe, <Badge tone="info">{x.regime}</Badge>, num(x.adx, 1), pct(x.vol_pct, 0), x.trend_dir > 0 ? 'up' : x.trend_dir < 0 ? 'down' : '—', pct(x.ret_20), dt(x.bar_ts)])}
+                  />
+                )}
+              </Gate>
+            </Card>
             <Card title="Hypotheses">
               <Table
                 head={['ID', 'Statement', 'Experiments', 'Passed stage 1', 'Stage-1 pass rate']}
@@ -87,91 +94,6 @@ export function Lab() {
           </>
         )}
       </Gate>
-
-      <Card
-        title={`Strategies (${filtered.length}${strats.data ? ` of ${strats.data.total}` : ''})`}
-        right={
-          <div className="row" style={{ marginBottom: 0 }}>
-            {STATUSES.map((s) => (
-              <span key={s} className={'chip' + (status === s ? ' on' : '')} onClick={() => setStatus(s)} data-testid={`filter-${s}`}>
-                <Badge tone={s === 'all' ? 'info' : statusTone(s)}>
-                  {s} {counts[s] ?? 0}
-                </Badge>
-              </span>
-            ))}
-            <input type="text" placeholder="search name / params" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 200 }} />
-          </div>
-        }
-      >
-        <Gate poll={strats}>
-          {() => (
-            <Table
-              className="clickable"
-              head={['ID', 'Name', 'Instrument', 'TF', 'Style', 'Stage', 'Status', 'Compat', 'Train PF', 'Train trades', 'Updated']}
-              empty="No strategies match."
-              rows={filtered.map((s) => [
-                <a onClick={() => setOpen(s.id)} style={{ cursor: 'pointer', color: 'var(--info)' }}>
-                  {s.id}
-                </a>,
-                s.name,
-                s.instrument,
-                s.timeframe,
-                s.style,
-                int(s.stage),
-                <Badge tone={statusTone(s.status)}>{s.status}</Badge>,
-                num(s.compat_score, 2),
-                num(s.summary?.train?.profit_factor, 2),
-                int(s.summary?.train?.n_trades),
-                dt(s.updated_at),
-              ])}
-            />
-          )}
-        </Gate>
-      </Card>
-
-      <div className="grid g2">
-        <Card title="Experiments (latest 100)">
-          <Gate poll={exps}>
-            {(e) => (
-              <Table
-                head={['ID', 'Hypothesis', 'Inst', 'TF', 'Status', 'Net', 'PF', 'Trades', 'Reason']}
-                empty="No experiments yet."
-                rows={(e.items as Rec[]).map((x) => [int(x.id), x.hypothesis_id, x.instrument, x.timeframe, <Badge tone={statusTone(x.status)}>{x.status}</Badge>, num(x.metrics?.net_profit, 2), num(x.metrics?.profit_factor, 2), int(x.metrics?.n_trades), str(x.rejection_reason)])}
-              />
-            )}
-          </Gate>
-        </Card>
-        <Card title="Graveyard" right={grave.data ? <span className="dim">{grave.data.total} rejected</span> : null}>
-          <Gate poll={grave}>
-            {(g) => (
-              <>
-                <div className="row">
-                  {Object.keys(g.by_stage ?? {}).length === 0 && <span className="empty">No failures recorded.</span>}
-                  {Object.entries(g.by_stage ?? {}).map(([k, v]) => (
-                    <Badge key={k} tone="bad">
-                      stage {k} ({lab.data?.stage_names?.[k] ?? '?'}): {String(v)}
-                    </Badge>
-                  ))}
-                </div>
-                <Table
-                  head={['Strat', 'Family', 'Inst/TF', 'Failed stage', 'Reason']}
-                  empty="Graveyard is empty."
-                  rows={(g.items as Rec[]).map((x) => [
-                    <a onClick={() => setOpen(x.strategy_id)} style={{ cursor: 'pointer', color: 'var(--info)' }}>
-                      {x.strategy_id}
-                    </a>,
-                    x.family,
-                    `${x.instrument} ${x.timeframe}`,
-                    `${x.failed_stage} ${lab.data?.stage_names?.[String(x.failed_stage)] ?? ''}`,
-                    <span style={{ whiteSpace: 'normal' }}>{x.reason}</span>,
-                  ])}
-                />
-              </>
-            )}
-          </Gate>
-        </Card>
-      </div>
-      {open !== null && <StrategyDrawer id={open} onClose={() => setOpen(null)} />}
     </>
   )
 }

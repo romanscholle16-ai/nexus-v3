@@ -247,6 +247,165 @@
       "status": "UNVERIFIED",
       "source": "no field has been human-verified"
      }
+    },
+    {
+     "version": 3,
+     "effective_date": "2026-12-19",
+     "retrieved_at": "2026-12-19T06:19:38+00:00",
+     "product_type": {
+      "value": "USDT-margined perpetual futures",
+      "status": "UNVERIFIED",
+      "source": "BTCC marketing (not retrievable); third-party reviews"
+     },
+     "contract_size": {
+      "value": 1.0,
+      "unit": "BTC per qty unit",
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption: quantity expressed in base asset"
+     },
+     "tick_size": {
+      "value": 0.1,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "min_qty": {
+      "value": 0.001,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption matching common USDT-M venues"
+     },
+     "qty_step": {
+      "value": 0.001,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "maker_fee": {
+      "value": 0.0003,
+      "status": "REFERENCE_UNCONFIRMED",
+      "source": "https://www.btcc.com/en-CA/fees VIP 0 futures maker 0.030% (published value relayed by the user from this official page on 2026-12-19; NEXUS could not retrieve it (HTTP 403) and it is not confirmed for the user's Canadian account/instrument)"
+     },
+     "taker_fee": {
+      "value": 0.00055,
+      "status": "REFERENCE_UNCONFIRMED",
+      "source": "https://www.btcc.com/en-CA/fees VIP 0 futures taker 0.055% (published value relayed by the user from this official page on 2026-12-19; NEXUS could not retrieve it (HTTP 403) and it is not confirmed for the user's Canadian account/instrument)"
+     },
+     "max_leverage": {
+      "value": 100,
+      "status": "UNVERIFIED",
+      "source": "BTCC advertises high leverage; NEXUS risk engine caps at settings.risk"
+     },
+     "maintenance_margin_rate": {
+      "value": 0.01,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption (pessimistic vs typical 0.4-0.5%)"
+     },
+     "funding": {
+      "value": {
+       "interval_hours": 8,
+       "settlement_utc": [
+        "00:00",
+        "08:00",
+        "16:00"
+       ],
+       "history_source": "binance_vision_um fundingRate (proxy)",
+       "fallback_rate_per_8h": 0.0001
+      },
+      "status": "VERIFIED",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/22348642432025 :: \"Funding fees are applied every 8 hours, specifically at 00:00, 08:00, 16:00 (UTC).\" and \"USDT-Margined Futures / Funding Fee = Position Value × Funding Rate\"",
+      "verified_at": "2026-12-19T06:19:38+00:00",
+      "verified_by": "nexus automated retrieval of official BTCC page text (HTTP 200, en-CA), 2026-12-19",
+      "note": "Schedule and formula verified. Historical rates come from the Binance USDT-M archive and live rates from OKX (proxy venues), not BTCC."
+     },
+     "overnight_financing": {
+      "value": 0.0,
+      "status": "NOT_APPLICABLE",
+      "source": "perpetuals use funding; CFD financing rules not applied"
+     },
+     "trading_hours": {
+      "value": "24/7",
+      "status": "UNVERIFIED",
+      "source": "crypto perpetuals trade continuously"
+     },
+     "spread_bps": {
+      "value": 1.0,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption; replaced by live bid/ask in paper trading"
+     },
+     "liquidation": {
+      "value": "position liquidated when equity allocated to position <= maintenance margin (isolated)",
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "position_limit": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "source": "not irrelevant at $500 scale but unknown"
+     },
+     "change_note": "v3: funding schedule/formula and 1.2% liquidation fee VERIFIED and crypto rollover NOT_APPLICABLE, from official en-CA BTCC page text retrieved by NEXUS. Fees, contract specs, leverage and margin tiers remain unverified (the fee table is rendered by JavaScript).",
+     "btcc_symbol": {
+      "value": "BTCUSDT",
+      "status": "UNVERIFIED",
+      "source": "assumed to match exchange naming"
+     },
+     "product_category": {
+      "value": "crypto USDT-margined perpetual futures",
+      "status": "UNVERIFIED",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/22348642432025"
+     },
+     "contract_type": {
+      "value": "perpetual",
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "settlement_currency": {
+      "value": "USDT",
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "margin_currency": {
+      "value": "USDT",
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "max_qty": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "source": "unknown; not binding at $500 scale but unchecked"
+     },
+     "margin_tiers": {
+      "value": [
+       {
+        "max_notional": null,
+        "mmr": 0.01,
+        "max_leverage": 100
+       }
+      ],
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "single pessimistic tier; BTCC tier table not obtained"
+     },
+     "liquidation_fee": {
+      "value": 0.012,
+      "status": "VERIFIED",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/25537056593817 :: \"The liquidation fee rate of BTCUSDT, BTCUSD, BTCUSDC, BTCMINIUSDT, ETHUSDT, ETHUSD, ETHUSDC, XRPUSDT, XRPUSD, XRPUSDC, SOLUSDT, SOLUSD, SOLUSDC, DOGEUSDT, DOGEUSDC futures is 1.2%. All other products’ liquidation fee rate is 1.5%.\" and \"Forced liquidation fee = liquidation quantity × liquidation price × liquidation fee rate.\"",
+      "verified_at": "2026-12-19T06:19:38+00:00",
+      "verified_by": "nexus automated retrieval of official BTCC page text (HTTP 200, en-CA), 2026-12-19"
+     },
+     "rollover": {
+      "value": null,
+      "status": "NOT_APPLICABLE",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/50574140919193 :: \"On the BTCC platform, only Tokenized Stocks, Commodities, and Forex futures products incur rollover fees. Cryptocurrency futures trading does not charge rollover fees.\" (Updated on January 4, 2026)",
+      "verified_at": "2026-12-19T06:19:38+00:00",
+      "verified_by": "nexus automated retrieval of official BTCC page text (HTTP 200, en-CA), 2026-12-19"
+     },
+     "data_source": {
+      "value": "binance_vision_um (history) + okx (live) - proxy venues",
+      "status": "NOT_APPLICABLE",
+      "source": "NEXUS data provenance"
+     },
+     "last_verified": {
+      "value": "2026-12-19T06:19:38+00:00",
+      "status": "VERIFIED",
+      "source": "funding, liquidation_fee, rollover"
+     }
     }
    ]
   },
@@ -494,6 +653,165 @@
       "status": "UNVERIFIED",
       "source": "no field has been human-verified"
      }
+    },
+    {
+     "version": 3,
+     "effective_date": "2026-12-19",
+     "retrieved_at": "2026-12-19T06:19:38+00:00",
+     "product_type": {
+      "value": "USDT-margined perpetual futures",
+      "status": "UNVERIFIED",
+      "source": "see BTCUSDT"
+     },
+     "contract_size": {
+      "value": 1.0,
+      "unit": "ETH per qty unit",
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "tick_size": {
+      "value": 0.01,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "min_qty": {
+      "value": 0.01,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption (pessimistic)"
+     },
+     "qty_step": {
+      "value": 0.01,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "maker_fee": {
+      "value": 0.0003,
+      "status": "REFERENCE_UNCONFIRMED",
+      "source": "https://www.btcc.com/en-CA/fees VIP 0 futures maker 0.030% (published value relayed by the user from this official page on 2026-12-19; NEXUS could not retrieve it (HTTP 403) and it is not confirmed for the user's Canadian account/instrument)"
+     },
+     "taker_fee": {
+      "value": 0.00055,
+      "status": "REFERENCE_UNCONFIRMED",
+      "source": "https://www.btcc.com/en-CA/fees VIP 0 futures taker 0.055% (published value relayed by the user from this official page on 2026-12-19; NEXUS could not retrieve it (HTTP 403) and it is not confirmed for the user's Canadian account/instrument)"
+     },
+     "max_leverage": {
+      "value": 100,
+      "status": "UNVERIFIED",
+      "source": "see BTCUSDT"
+     },
+     "maintenance_margin_rate": {
+      "value": 0.01,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "funding": {
+      "value": {
+       "interval_hours": 8,
+       "settlement_utc": [
+        "00:00",
+        "08:00",
+        "16:00"
+       ],
+       "history_source": "binance_vision_um fundingRate (proxy)",
+       "fallback_rate_per_8h": 0.0001
+      },
+      "status": "VERIFIED",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/22348642432025 :: \"Funding fees are applied every 8 hours, specifically at 00:00, 08:00, 16:00 (UTC).\" and \"USDT-Margined Futures / Funding Fee = Position Value × Funding Rate\"",
+      "verified_at": "2026-12-19T06:19:38+00:00",
+      "verified_by": "nexus automated retrieval of official BTCC page text (HTTP 200, en-CA), 2026-12-19",
+      "note": "Schedule and formula verified. Historical rates come from the Binance USDT-M archive and live rates from OKX (proxy venues), not BTCC."
+     },
+     "overnight_financing": {
+      "value": 0.0,
+      "status": "NOT_APPLICABLE",
+      "source": "perpetuals use funding; CFD financing rules not applied"
+     },
+     "trading_hours": {
+      "value": "24/7",
+      "status": "UNVERIFIED",
+      "source": "see BTCUSDT"
+     },
+     "spread_bps": {
+      "value": 1.5,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "liquidation": {
+      "value": "isolated; equity <= maintenance margin",
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "position_limit": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "source": "unknown"
+     },
+     "change_note": "v3: funding schedule/formula and 1.2% liquidation fee VERIFIED and crypto rollover NOT_APPLICABLE, from official en-CA BTCC page text retrieved by NEXUS. Fees, contract specs, leverage and margin tiers remain unverified (the fee table is rendered by JavaScript).",
+     "btcc_symbol": {
+      "value": "ETHUSDT",
+      "status": "UNVERIFIED",
+      "source": "assumed to match exchange naming"
+     },
+     "product_category": {
+      "value": "crypto USDT-margined perpetual futures",
+      "status": "UNVERIFIED",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/22348642432025"
+     },
+     "contract_type": {
+      "value": "perpetual",
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "settlement_currency": {
+      "value": "USDT",
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "margin_currency": {
+      "value": "USDT",
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "max_qty": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "source": "unknown; not binding at $500 scale but unchecked"
+     },
+     "margin_tiers": {
+      "value": [
+       {
+        "max_notional": null,
+        "mmr": 0.01,
+        "max_leverage": 100
+       }
+      ],
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "single pessimistic tier; BTCC tier table not obtained"
+     },
+     "liquidation_fee": {
+      "value": 0.012,
+      "status": "VERIFIED",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/25537056593817 :: \"The liquidation fee rate of BTCUSDT, BTCUSD, BTCUSDC, BTCMINIUSDT, ETHUSDT, ETHUSD, ETHUSDC, XRPUSDT, XRPUSD, XRPUSDC, SOLUSDT, SOLUSD, SOLUSDC, DOGEUSDT, DOGEUSDC futures is 1.2%. All other products’ liquidation fee rate is 1.5%.\" and \"Forced liquidation fee = liquidation quantity × liquidation price × liquidation fee rate.\"",
+      "verified_at": "2026-12-19T06:19:38+00:00",
+      "verified_by": "nexus automated retrieval of official BTCC page text (HTTP 200, en-CA), 2026-12-19"
+     },
+     "rollover": {
+      "value": null,
+      "status": "NOT_APPLICABLE",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/50574140919193 :: \"On the BTCC platform, only Tokenized Stocks, Commodities, and Forex futures products incur rollover fees. Cryptocurrency futures trading does not charge rollover fees.\" (Updated on January 4, 2026)",
+      "verified_at": "2026-12-19T06:19:38+00:00",
+      "verified_by": "nexus automated retrieval of official BTCC page text (HTTP 200, en-CA), 2026-12-19"
+     },
+     "data_source": {
+      "value": "binance_vision_um (history) + okx (live) - proxy venues",
+      "status": "NOT_APPLICABLE",
+      "source": "NEXUS data provenance"
+     },
+     "last_verified": {
+      "value": "2026-12-19T06:19:38+00:00",
+      "status": "VERIFIED",
+      "source": "funding, liquidation_fee, rollover"
+     }
     }
    ]
   },
@@ -740,6 +1058,165 @@
       "value": null,
       "status": "UNVERIFIED",
       "source": "no field has been human-verified"
+     }
+    },
+    {
+     "version": 3,
+     "effective_date": "2026-12-19",
+     "retrieved_at": "2026-12-19T06:19:38+00:00",
+     "product_type": {
+      "value": "USDT-margined perpetual futures",
+      "status": "UNVERIFIED",
+      "source": "see BTCUSDT"
+     },
+     "contract_size": {
+      "value": 1.0,
+      "unit": "SOL per qty unit",
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "tick_size": {
+      "value": 0.001,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "min_qty": {
+      "value": 1.0,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption (pessimistic; some venues allow 0.1)"
+     },
+     "qty_step": {
+      "value": 1.0,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "maker_fee": {
+      "value": 0.0003,
+      "status": "REFERENCE_UNCONFIRMED",
+      "source": "https://www.btcc.com/en-CA/fees VIP 0 futures maker 0.030% (published value relayed by the user from this official page on 2026-12-19; NEXUS could not retrieve it (HTTP 403) and it is not confirmed for the user's Canadian account/instrument)"
+     },
+     "taker_fee": {
+      "value": 0.00055,
+      "status": "REFERENCE_UNCONFIRMED",
+      "source": "https://www.btcc.com/en-CA/fees VIP 0 futures taker 0.055% (published value relayed by the user from this official page on 2026-12-19; NEXUS could not retrieve it (HTTP 403) and it is not confirmed for the user's Canadian account/instrument)"
+     },
+     "max_leverage": {
+      "value": 50,
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "maintenance_margin_rate": {
+      "value": 0.015,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "funding": {
+      "value": {
+       "interval_hours": 8,
+       "settlement_utc": [
+        "00:00",
+        "08:00",
+        "16:00"
+       ],
+       "history_source": "binance_vision_um fundingRate (proxy)",
+       "fallback_rate_per_8h": 0.0001
+      },
+      "status": "VERIFIED",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/22348642432025 :: \"Funding fees are applied every 8 hours, specifically at 00:00, 08:00, 16:00 (UTC).\" and \"USDT-Margined Futures / Funding Fee = Position Value × Funding Rate\"",
+      "verified_at": "2026-12-19T06:19:38+00:00",
+      "verified_by": "nexus automated retrieval of official BTCC page text (HTTP 200, en-CA), 2026-12-19",
+      "note": "Schedule and formula verified. Historical rates come from the Binance USDT-M archive and live rates from OKX (proxy venues), not BTCC."
+     },
+     "overnight_financing": {
+      "value": 0.0,
+      "status": "NOT_APPLICABLE",
+      "source": "perpetuals use funding; CFD financing rules not applied"
+     },
+     "trading_hours": {
+      "value": "24/7",
+      "status": "UNVERIFIED",
+      "source": "see BTCUSDT"
+     },
+     "spread_bps": {
+      "value": 3.0,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "liquidation": {
+      "value": "isolated; equity <= maintenance margin",
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "position_limit": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "source": "unknown"
+     },
+     "change_note": "v3: funding schedule/formula and 1.2% liquidation fee VERIFIED and crypto rollover NOT_APPLICABLE, from official en-CA BTCC page text retrieved by NEXUS. Fees, contract specs, leverage and margin tiers remain unverified (the fee table is rendered by JavaScript).",
+     "btcc_symbol": {
+      "value": "SOLUSDT",
+      "status": "UNVERIFIED",
+      "source": "assumed to match exchange naming"
+     },
+     "product_category": {
+      "value": "crypto USDT-margined perpetual futures",
+      "status": "UNVERIFIED",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/22348642432025"
+     },
+     "contract_type": {
+      "value": "perpetual",
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "settlement_currency": {
+      "value": "USDT",
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "margin_currency": {
+      "value": "USDT",
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "max_qty": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "source": "unknown; not binding at $500 scale but unchecked"
+     },
+     "margin_tiers": {
+      "value": [
+       {
+        "max_notional": null,
+        "mmr": 0.015,
+        "max_leverage": 50
+       }
+      ],
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "single pessimistic tier; BTCC tier table not obtained"
+     },
+     "liquidation_fee": {
+      "value": 0.012,
+      "status": "VERIFIED",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/25537056593817 :: \"The liquidation fee rate of BTCUSDT, BTCUSD, BTCUSDC, BTCMINIUSDT, ETHUSDT, ETHUSD, ETHUSDC, XRPUSDT, XRPUSD, XRPUSDC, SOLUSDT, SOLUSD, SOLUSDC, DOGEUSDT, DOGEUSDC futures is 1.2%. All other products’ liquidation fee rate is 1.5%.\" and \"Forced liquidation fee = liquidation quantity × liquidation price × liquidation fee rate.\"",
+      "verified_at": "2026-12-19T06:19:38+00:00",
+      "verified_by": "nexus automated retrieval of official BTCC page text (HTTP 200, en-CA), 2026-12-19"
+     },
+     "rollover": {
+      "value": null,
+      "status": "NOT_APPLICABLE",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/50574140919193 :: \"On the BTCC platform, only Tokenized Stocks, Commodities, and Forex futures products incur rollover fees. Cryptocurrency futures trading does not charge rollover fees.\" (Updated on January 4, 2026)",
+      "verified_at": "2026-12-19T06:19:38+00:00",
+      "verified_by": "nexus automated retrieval of official BTCC page text (HTTP 200, en-CA), 2026-12-19"
+     },
+     "data_source": {
+      "value": "binance_vision_um (history) + okx (live) - proxy venues",
+      "status": "NOT_APPLICABLE",
+      "source": "NEXUS data provenance"
+     },
+     "last_verified": {
+      "value": "2026-12-19T06:19:38+00:00",
+      "status": "VERIFIED",
+      "source": "funding, liquidation_fee, rollover"
      }
     }
    ]
@@ -990,6 +1467,161 @@
       "status": "UNVERIFIED",
       "source": "no field has been human-verified"
      }
+    },
+    {
+     "version": 3,
+     "effective_date": "2026-12-19",
+     "retrieved_at": "2026-12-19T06:19:38+00:00",
+     "product_type": {
+      "value": "UNKNOWN - assumed CFD-style index derivative with daily financing",
+      "status": "UNVERIFIED",
+      "source": "BTCC product pages not retrievable; exact BTCC symbol not confirmed"
+     },
+     "contract_size": {
+      "value": 1.0,
+      "unit": "USD per index point per qty unit",
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "tick_size": {
+      "value": 0.1,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "min_qty": {
+      "value": 0.01,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "qty_step": {
+      "value": 0.01,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "maker_fee": {
+      "value": 0.0003,
+      "status": "REFERENCE_UNCONFIRMED",
+      "source": "https://www.btcc.com/en-CA/fees VIP 0 futures maker 0.030% (published value relayed by the user from this official page on 2026-12-19; NEXUS could not retrieve it (HTTP 403) and it is not confirmed for the user's Canadian account/instrument)"
+     },
+     "taker_fee": {
+      "value": 0.00055,
+      "status": "REFERENCE_UNCONFIRMED",
+      "source": "https://www.btcc.com/en-CA/fees VIP 0 futures taker 0.055% (published value relayed by the user from this official page on 2026-12-19; NEXUS could not retrieve it (HTTP 403) and it is not confirmed for the user's Canadian account/instrument)"
+     },
+     "max_leverage": {
+      "value": 20,
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "maintenance_margin_rate": {
+      "value": 0.025,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "funding": {
+      "value": null,
+      "status": "NOT_APPLICABLE",
+      "source": "financing instead"
+     },
+     "overnight_financing": {
+      "value": {
+       "annual_rate_long": 0.08,
+       "annual_rate_short": 0.03,
+       "day_count": 360,
+       "rollover_time": "21:00 UTC (approx 17:00 New York)",
+       "triple_day": "Wednesday"
+      },
+      "status": "UNAVAILABLE",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/63062361326745 :: \"Overnight fee: fee or credit for holding overnight, based on direction and product rates; every Wednesday it is charged at 3× the normal overnight fee\" and \"Specs, hours, and fees may differ by product.\" -- Wednesday x3 convention confirmed; the product-specific rate was NOT obtained (shown only in the logged-in trading page)",
+      "retrieved_at": "2026-12-19T06:19:38+00:00"
+     },
+     "trading_hours": {
+      "value": {
+       "timezone": "America/New_York",
+       "research_session": "09:30-16:00 Mon-Fri (data source covers cash session only)",
+       "closed": "US exchange holidays"
+      },
+      "status": "UNVERIFIED",
+      "source": "assumption; BTCC may offer extended hours"
+     },
+     "spread_bps": {
+      "value": 1.0,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption (~0.6 pt at 6000)"
+     },
+     "liquidation": {
+      "value": "isolated; equity <= maintenance margin",
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "position_limit": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "source": "unknown"
+     },
+     "change_note": "v3: refreshed sources from official en-CA page text (liquidation-fee rule, CFD Wednesday triple overnight fee). Status unchanged: product category, rates and contract specs remain unverified.",
+     "btcc_symbol": {
+      "value": null,
+      "status": "UNAVAILABLE",
+      "source": "exact BTCC symbol for this index product not confirmed"
+     },
+     "product_category": {
+      "value": "UNKNOWN (CFD per BTCC CFD documentation, or tokenized futures)",
+      "status": "UNVERIFIED",
+      "source": "https://www.btcc.com/en-US/support-center/detail/63062361326745"
+     },
+     "contract_type": {
+      "value": "unknown",
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "settlement_currency": {
+      "value": "USDT (assumed)",
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "margin_currency": {
+      "value": "USDT (assumed)",
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "max_qty": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "source": "unknown; not binding at $500 scale but unchecked"
+     },
+     "margin_tiers": {
+      "value": [
+       {
+        "max_notional": null,
+        "mmr": 0.025,
+        "max_leverage": 20
+       }
+      ],
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "single pessimistic tier; BTCC tier table not obtained"
+     },
+     "liquidation_fee": {
+      "value": 0.015,
+      "status": "REFERENCE_UNCONFIRMED",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/25537056593817 :: \"The liquidation fee rate of BTCUSDT, BTCUSD, BTCUSDC, BTCMINIUSDT, ETHUSDT, ETHUSD, ETHUSDC, XRPUSDT, XRPUSD, XRPUSDC, SOLUSDT, SOLUSD, SOLUSDC, DOGEUSDT, DOGEUSDC futures is 1.2%. All other products’ liquidation fee rate is 1.5%.\" and \"Forced liquidation fee = liquidation quantity × liquidation price × liquidation fee rate.\" -- 1.5% applies to 'all other products' on this futures page; whether this index product is a tokenized futures or a CFD (and so whether this rule applies) is NOT confirmed",
+      "retrieved_at": "2026-12-19T06:19:38+00:00"
+     },
+     "rollover": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/50574140919193 tokenized products may incur rollover at 16:00 UTC (rate x opening price x lots x days); applies only if this index product is tokenized futures - unknown"
+     },
+     "data_source": {
+      "value": "yahoo cash index (history+last price) - proxy, no bid/ask",
+      "status": "NOT_APPLICABLE",
+      "source": "NEXUS data provenance"
+     },
+     "last_verified": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "source": "no field has been human-verified"
+     }
     }
    ]
   },
@@ -1223,6 +1855,161 @@
       "value": 0.015,
       "status": "REFERENCE_UNCONFIRMED",
       "source": "https://www.btcc.com/en-US/support-center/detail/25537056593817 1.5% for other products (published value relayed by the user from this official page on 2026-12-19; NEXUS could not retrieve it (HTTP 403) and it is not confirmed for the user's Canadian account/instrument)"
+     },
+     "rollover": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/50574140919193 tokenized products may incur rollover at 16:00 UTC (rate x opening price x lots x days); applies only if this index product is tokenized futures - unknown"
+     },
+     "data_source": {
+      "value": "yahoo cash index (history+last price) - proxy, no bid/ask",
+      "status": "NOT_APPLICABLE",
+      "source": "NEXUS data provenance"
+     },
+     "last_verified": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "source": "no field has been human-verified"
+     }
+    },
+    {
+     "version": 3,
+     "effective_date": "2026-12-19",
+     "retrieved_at": "2026-12-19T06:19:38+00:00",
+     "product_type": {
+      "value": "UNKNOWN - assumed CFD-style index derivative with daily financing",
+      "status": "UNVERIFIED",
+      "source": "see US500"
+     },
+     "contract_size": {
+      "value": 1.0,
+      "unit": "USD per index point per qty unit",
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "tick_size": {
+      "value": 0.1,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "min_qty": {
+      "value": 0.01,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "qty_step": {
+      "value": 0.01,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "maker_fee": {
+      "value": 0.0003,
+      "status": "REFERENCE_UNCONFIRMED",
+      "source": "https://www.btcc.com/en-CA/fees VIP 0 futures maker 0.030% (published value relayed by the user from this official page on 2026-12-19; NEXUS could not retrieve it (HTTP 403) and it is not confirmed for the user's Canadian account/instrument)"
+     },
+     "taker_fee": {
+      "value": 0.00055,
+      "status": "REFERENCE_UNCONFIRMED",
+      "source": "https://www.btcc.com/en-CA/fees VIP 0 futures taker 0.055% (published value relayed by the user from this official page on 2026-12-19; NEXUS could not retrieve it (HTTP 403) and it is not confirmed for the user's Canadian account/instrument)"
+     },
+     "max_leverage": {
+      "value": 20,
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "maintenance_margin_rate": {
+      "value": 0.025,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "funding": {
+      "value": null,
+      "status": "NOT_APPLICABLE",
+      "source": "financing instead"
+     },
+     "overnight_financing": {
+      "value": {
+       "annual_rate_long": 0.08,
+       "annual_rate_short": 0.03,
+       "day_count": 360,
+       "rollover_time": "21:00 UTC (approx 17:00 New York)",
+       "triple_day": "Wednesday"
+      },
+      "status": "UNAVAILABLE",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/63062361326745 :: \"Overnight fee: fee or credit for holding overnight, based on direction and product rates; every Wednesday it is charged at 3× the normal overnight fee\" and \"Specs, hours, and fees may differ by product.\" -- Wednesday x3 convention confirmed; the product-specific rate was NOT obtained (shown only in the logged-in trading page)",
+      "retrieved_at": "2026-12-19T06:19:38+00:00"
+     },
+     "trading_hours": {
+      "value": {
+       "timezone": "America/New_York",
+       "research_session": "09:30-16:00 Mon-Fri (data source covers cash session only)",
+       "closed": "US exchange holidays"
+      },
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "spread_bps": {
+      "value": 1.5,
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "liquidation": {
+      "value": "isolated; equity <= maintenance margin",
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "assumption"
+     },
+     "position_limit": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "source": "unknown"
+     },
+     "change_note": "v3: refreshed sources from official en-CA page text (liquidation-fee rule, CFD Wednesday triple overnight fee). Status unchanged: product category, rates and contract specs remain unverified.",
+     "btcc_symbol": {
+      "value": null,
+      "status": "UNAVAILABLE",
+      "source": "exact BTCC symbol for this index product not confirmed"
+     },
+     "product_category": {
+      "value": "UNKNOWN (CFD per BTCC CFD documentation, or tokenized futures)",
+      "status": "UNVERIFIED",
+      "source": "https://www.btcc.com/en-US/support-center/detail/63062361326745"
+     },
+     "contract_type": {
+      "value": "unknown",
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "settlement_currency": {
+      "value": "USDT (assumed)",
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "margin_currency": {
+      "value": "USDT (assumed)",
+      "status": "UNVERIFIED",
+      "source": "assumption"
+     },
+     "max_qty": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "source": "unknown; not binding at $500 scale but unchecked"
+     },
+     "margin_tiers": {
+      "value": [
+       {
+        "max_notional": null,
+        "mmr": 0.025,
+        "max_leverage": 20
+       }
+      ],
+      "status": "CONSERVATIVE_ESTIMATE",
+      "source": "single pessimistic tier; BTCC tier table not obtained"
+     },
+     "liquidation_fee": {
+      "value": 0.015,
+      "status": "REFERENCE_UNCONFIRMED",
+      "source": "https://www.btcc.com/en-CA/support-center/detail/25537056593817 :: \"The liquidation fee rate of BTCUSDT, BTCUSD, BTCUSDC, BTCMINIUSDT, ETHUSDT, ETHUSD, ETHUSDC, XRPUSDT, XRPUSD, XRPUSDC, SOLUSDT, SOLUSD, SOLUSDC, DOGEUSDT, DOGEUSDC futures is 1.2%. All other products’ liquidation fee rate is 1.5%.\" and \"Forced liquidation fee = liquidation quantity × liquidation price × liquidation fee rate.\" -- 1.5% applies to 'all other products' on this futures page; whether this index product is a tokenized futures or a CFD (and so whether this rule applies) is NOT confirmed",
+      "retrieved_at": "2026-12-19T06:19:38+00:00"
      },
      "rollover": {
       "value": null,

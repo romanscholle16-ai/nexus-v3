@@ -4,17 +4,25 @@ const path = require('path')
 const fs = require('fs')
 
 const BASE = process.env.NEXUS_URL || 'http://127.0.0.1:8765/'
-const OUT = path.join(__dirname, 'screens')
+const OUT = process.env.SCREEN_DIR || path.join(__dirname, 'screens')
 fs.mkdirSync(OUT, { recursive: true })
 
 const TABS = [
   ['Overview', 'Overview', 'overview'],
-  ['Crypto', 'Crypto', 'crypto'],
-  ['Stocks/Indices', 'Stocks / Indices', 'indices'],
-  ['Strategy Lab', 'Strategy Lab', 'lab'],
-  ['Market Monitor', 'Market Monitor', 'monitor'],
+  ['Crypto Markets', 'Crypto Markets', 'crypto'],
+  ['Index Markets', 'Index Markets', 'indices'],
+  ['Live Market Monitor', 'Live Market Monitor', 'monitor'],
+  ['Strategy Research Lab', 'Strategy Research Lab', 'lab'],
+  ['Strategy Performance', 'Strategy Performance', 'performance'],
+  ['Experiment History', 'Experiment History', 'experiments'],
+  ['Strategy Graveyard', 'Strategy Graveyard', 'graveyard'],
   ['Portfolio', 'Portfolio', 'portfolio'],
+  ['Paper Trading', 'Paper Trading', 'paper'],
+  ['Risk Management', 'Risk Management', 'risk'],
+  ['Data Health', 'Data Health', 'data'],
   ['System Health', 'System Health', 'health'],
+  ['Agent Activity', 'Agent Activity', 'agents'],
+  ['BTCC Specifications', 'BTCC Specifications', 'specs'],
   ['Settings', 'Settings', 'settings'],
 ]
 
@@ -45,8 +53,28 @@ const TABS = [
     await page.screenshot({ path: path.join(OUT, `${id}.png`), fullPage: true })
   }
 
-  // Strategy Lab: open the strategy drawer
-  await page.getByRole('button', { name: 'Strategy Lab', exact: true }).click()
+  // Hash routing for every tab
+  for (const [, heading, id] of TABS) {
+    await page.goto(BASE + '#' + id)
+    await page.reload({ waitUntil: 'networkidle' })
+    await page.getByRole('heading', { level: 2, name: heading, exact: true }).waitFor({ timeout: 8000 })
+  }
+  check(true, 'all 16 hash routes render their heading')
+
+  // Specs: invalid verification shows the server 400 error (never succeeds)
+  await page.getByRole('button', { name: 'BTCC Specifications', exact: true }).click()
+  await page.locator('[data-testid=verify-form]').waitFor()
+  check(/BLOCKED/.test(await page.locator('[data-testid=spec-blocked]').innerText()), 'specs: qualification BLOCKED note visible')
+  await page.fill('[data-testid=vf-value]', '0.1')
+  await page.fill('[data-testid=vf-url]', 'https://example.com/not-btcc')
+  await page.fill('[data-testid=vf-quote]', 'x')
+  await page.fill('[data-testid=vf-by]', 'smoke-test')
+  await page.click('[data-testid=vf-submit]')
+  await page.locator('[data-testid=vf-error]').waitFor({ timeout: 8000 })
+  check(/HTTP 400/.test(await page.locator('[data-testid=vf-error]').innerText()), 'specs: invalid verify shows HTTP 400 detail')
+
+  // Strategy Performance: open the strategy drawer
+  await page.getByRole('button', { name: 'Strategy Performance', exact: true }).click()
   await page.waitForLoadState('networkidle')
   await page.waitForFunction(() => !document.querySelector('main').innerText.includes('Loading…'), null, { timeout: 15000 }).catch(() => {})
   const link = page.locator('table.clickable tbody tr td a').first()
@@ -83,6 +111,7 @@ const TABS = [
   await page.waitForFunction((b) => document.querySelector('[data-testid=pause-btn]').innerText.trim() === b, before, { timeout: 8000 }).catch(() => {})
   check((await btn.innerText()).trim() === before, 'state restored')
 
+  errors.splice(0, errors.length, ...errors.filter((e) => !/status of 400|\/verify/.test(e)))
   check(errors.length === 0, 'no console errors / uncaught exceptions / HTTP errors' + (errors.length ? ': ' + errors.join(' | ') : ''))
   await browser.close()
   console.log(failed ? `\n${failed} FAILED` : '\nALL PASSED')

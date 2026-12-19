@@ -6,7 +6,11 @@ import requests
 from ..core.db import audit
 from ..specs.specs import all_symbols, get_spec
 
-BTCC_URLS = ["https://www.btcc.com/en-CA/fees", "https://www.btcc.com/en-CA/futures/contract-specifications"]
+BTCC_URLS = ["https://www.btcc.com/en-CA/fees",                                   # fee schedule (user-supplied)
+             "https://www.btcc.com/en-CA/support-center/detail/22348642432025",
+             "https://www.btcc.com/en-CA/support-center/detail/50574140919193",
+             "https://www.btcc.com/en-US/support-center/detail/25537056593817",
+             "https://www.btcc.com/en-US/support-center/detail/63062361326745"]
 
 
 def probe(urls=BTCC_URLS, timeout=15) -> list[dict]:

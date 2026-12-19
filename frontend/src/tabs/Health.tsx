@@ -2,13 +2,63 @@ import { usePoll, type Rec } from '../api'
 import { Badge, Card, Gate, KV, Table, statusTone } from '../ui'
 import { age, ageOfTs, bool, dt, int, num, str, DASH } from '../fmt'
 
+function SystemTop() {
+  const sy = usePoll<Rec>('/api/system', 10000)
+  return (
+    <Gate poll={sy}>
+      {(s) => {
+        const procs = Object.entries((s.processes ?? {}) as Rec)
+        const res: Rec = s.resources ?? {}
+        const pct1 = (v: unknown) => (v == null ? DASH : `${num(v, 1)}%`)
+        return (
+          <>
+            {s.paused_flag && <div className="banner warn">System is PAUSED (master flag).</div>}
+            <div className="grid g2">
+              <Card title="Processes and scheduler" right={<Badge tone={s.scheduler?.ok ? 'ok' : 'bad'}>scheduler {s.scheduler?.ok ? 'ok' : 'NOT ok'}</Badge>}>
+                <Table head={['Process', 'PID', 'State']} rows={procs.map(([n, p]: [string, any]) => [n, str(p.pid), <Badge tone={p.alive ? 'ok' : 'bad'}>{p.alive ? 'alive' : 'down'}</Badge>])} />
+                <KV rows={[['Scheduler heartbeat age', age(s.scheduler?.heartbeat_age_s)], ['API port', str(s.port)], ['Snapshot time (UTC)', dt(s.time)]]} />
+              </Card>
+              <Card title="Resources">
+                <KV rows={[['CPU', pct1(res.cpu_pct)], ['Memory', pct1(res.mem_pct)], ['Memory available', res.mem_avail_mb == null ? DASH : `${int(res.mem_avail_mb)} MB`], ['Disk free', res.disk_free_gb == null ? DASH : `${num(res.disk_free_gb, 1)} GB`]]} />
+              </Card>
+            </div>
+            <div className="grid g2">
+              <Card title="Last successes">
+                <Table
+                  head={['Task', 'Last success (UTC)', 'Ago']}
+                  rows={Object.entries((s.last_success ?? {}) as Rec).map(([k, v]) => [k, v ? dt(v) : 'never', v ? age(ageOfTs(v)) : DASH])}
+                />
+                <KV rows={[['Last experiment', s.last_experiment ? `#${s.last_experiment.id} at ${dt(s.last_experiment.at)}` : 'none yet']]} />
+              </Card>
+              <Card title="Active jobs and queue">
+                <Table head={['Job', 'Started', 'PID']} empty="No active jobs." rows={((s.active_jobs ?? []) as Rec[]).map((j) => [str(j.name), dt(j.started_at), str(j.pid)])} />
+                <h3 style={{ margin: '10px 0 4px' }}>Queue</h3>
+                {Object.keys(s.queue ?? {}).length === 0 ? <span className="empty">Queue is empty.</span> : <div className="row">{Object.entries(s.queue as Rec).map(([k, v]) => <Badge key={k} tone="info">{k}: {String(v)}</Badge>)}</div>}
+              </Card>
+            </div>
+            <div className="grid g2">
+              <Card title="Recent errors">
+                <Table head={['Time', 'Error']} empty="No recent errors." rows={((s.recent_errors ?? []) as any[]).map((e) => (typeof e === 'string' ? ['—', <span className="neg wrap">{e}</span>] : [dt(e.ts ?? e.time), <span className="neg wrap">{str(e.error ?? e.message ?? JSON.stringify(e))}</span>]))} />
+              </Card>
+              <Card title="Failed jobs">
+                <Table head={['Job', 'Finished', 'Error']} empty="No failed jobs." rows={((s.failed_jobs ?? []) as Rec[]).map((j) => [str(j.name), dt(j.finished_at), <span className="neg wrap">{str(j.error)}</span>])} />
+              </Card>
+            </div>
+          </>
+        )
+      }}
+    </Gate>
+  )
+}
+
 export function Health() {
   const h = usePoll<Rec>('/api/health', 15000)
-  const ds = usePoll<Rec>('/api/data/datasets', 30000)
   const au = usePoll<Rec[]>('/api/audit?limit=100', 20000)
   return (
     <>
       <h2>System Health</h2>
+      <SystemTop />
+      <h3 style={{ marginTop: 18 }}>Worker detail and audit</h3>
       <Gate poll={h}>
         {(d) => {
           const sys = d.system ?? {}
@@ -59,17 +109,6 @@ export function Health() {
           )
         }}
       </Gate>
-      <Card title="Data provenance (latest clean datasets)">
-        <Gate poll={ds}>
-          {(d) => (
-            <Table
-              head={['Instrument', 'Res', 'Source', 'Type', 'Rows', 'Range', 'Ver', 'Validation', 'SHA256', 'Retrieved']}
-              empty="No datasets yet."
-              rows={(d.items as Rec[]).map((x) => [x.instrument, x.resolution, x.source, x.data_type, int(x.rows), `${String(x.start).slice(0, 10)} → ${String(x.end).slice(0, 10)}`, `v${x.version}`, <Badge tone={statusTone(x.validation_status)}>{x.validation_status}</Badge>, <span className="mono">{String(x.sha256 ?? '').slice(0, 10) || DASH}</span>, dt(x.retrieved_at)])}
-            />
-          )}
-        </Gate>
-      </Card>
       <Card title="Audit log (latest 100)">
         <Gate poll={au}>
           {(rows) => (

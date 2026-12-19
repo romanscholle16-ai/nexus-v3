@@ -99,3 +99,15 @@ input[type=text], input[type=number], input:not([type]) { width: 100%; }
 .field .hint { color: var(--faint); font-size: 10.5px; }
 pre.json { background: #0b1016; padding: 8px; overflow: auto; border-radius: 3px; max-height: 240px; font-size: 11px; }
 details > summary { cursor: pointer; color: var(--dim); }
+
+/* v3 sections */
+.dgrid { border-collapse: collapse; }
+.dgrid td, .dgrid th { padding: 4px 6px; text-align: center; font-size: 11px; border: 1px solid var(--line); }
+.dgrid td.s-OK { background: #12432f; color: #7fe3b0; }
+.dgrid td.s-STALE, .dgrid td.s-WARN { background: #4a3a10; color: #f5d38a; }
+.dgrid td.s-MISSING { background: #3a1a1a; color: #ff9a9a; }
+.dgrid td.s-REJECTED { background: #5a1818; color: #ffb3b3; }
+.form-stack { display: grid; gap: 8px; max-width: 640px; }
+.form-stack label { display: grid; gap: 3px; color: var(--dim); font-size: 12px; }
+textarea { font: inherit; color: var(--fg); background: #0b1016; border: 1px solid var(--line2); border-radius: 3px; padding: 4px 8px; width: 100%; }
+.wrap { white-space: normal; }
